@@ -14,6 +14,8 @@ const fonts = [
   "jetbrains-mono-latin-wght-normal",
 ];
 const files = readdirSync("dist", { recursive: true, withFileTypes: true });
+// HTML, two scripts, one stylesheet, map and four fonts.
+if (files.filter((file) => file.isFile()).length !== 9) throw new Error("Unexpected file count");
 const html = readFileSync("dist/index.html", "utf8");
 let core = 0;
 let opening = 0;
@@ -24,7 +26,7 @@ const seenFonts = new Set();
 for (const file of files) {
   const path = join(file.parentPath, file.name).replaceAll("\\", "/");
   if (path === "dist/assets" && file.isDirectory()) continue;
-  if (file.isFile() && /^dist\/assets\/airports-[\w-]+\.bin$/.test(path)) {
+  if (file.isFile() && /^dist\/assets\/airports-[\w-]{8}\.bin$/.test(path)) {
     const points = readFileSync(path);
     if (
       points.length > 600 * KiB ||
@@ -44,7 +46,10 @@ for (const file of files) {
     fontBytes += readFileSync(path).length;
     continue;
   }
-  if (!file.isFile() || !/^dist\/(index\.html|assets\/[\w-]+\.(js|css))$/.test(path))
+  if (
+    !file.isFile() ||
+    !/^dist\/(index\.html|assets\/(index-[\w-]{8}\.(js|css)|scene-[\w-]{8}\.js))$/.test(path)
+  )
     throw new Error("Unexpected output path");
   const body = readFileSync(path, "utf8");
   if (
