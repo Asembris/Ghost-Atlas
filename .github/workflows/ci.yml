@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Offline checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Check repository exclusions
+        shell: bash
+        run: |
+          test -z "$(git ls-files --cached --ignored --exclude-standard)"
+          for path in .env .private/sentry.env .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv; do
+            git check-ignore --quiet --no-index "$path"
+          done
+
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+        with:
+          version: "0.9.18"
+          enable-cache: false
+
+      - name: Install locked dependencies
+        run: |
+          uv python install 3.12.12
+          uv sync --locked --python 3.12.12 --no-build
+          uv pip check
+
+      - name: Lint
+        run: uv run --offline --frozen ruff check .
+
+      - name: Check formatting
+        run: uv run --offline --frozen ruff format --check .
+
+      - name: Run offline tests
+        run: uv run --offline --frozen python -m pytest -q
+
+      - name: Reproduce import checks and pilot calculations
+        run: |
+          uv run --offline --frozen python -m ghost_atlas.probe > "$RUNNER_TEMP/probe.txt"
+          diff --strip-trailing-cr evidence/probe-output.txt "$RUNNER_TEMP/probe.txt"
+          uv run --offline --frozen python -m ghost_atlas.replay

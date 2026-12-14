@@ -40,6 +40,17 @@ secrets/
 # Raw experiments and telemetry are private by default.
 /evidence/*
 /data/*
+!/data/airports.csv
+!/data/countries.csv
+!/evidence/PILOT.md
+!/evidence/PROTOCOL.md
+!/evidence/SHA256.json
+!/evidence/registration.json
+!/evidence/frozen.json
+!/evidence/data-check.txt
+!/evidence/probe-output.txt
+!/evidence/metrics.json
+!/evidence/replay.json
 traces/
 runs/
 *trace*.json
@@ -48,6 +59,9 @@ runs/
 *.jsonl
 *.ndjson
 *.dump
+*.sqlite3
+*.db
+*.pcap*
 *.bak
 *.patch
 *.diff

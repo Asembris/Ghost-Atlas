@@ -1,0 +1,68 @@
+{
+  "A": {
+    "rank_ok": 9,
+    "total_ok": 12,
+    "complete": 9,
+    "accepted_wrong": 2,
+    "tools": 37,
+    "raw_calls": 11,
+    "inputs": 36230,
+    "outputs": 6025,
+    "tokens": 42255,
+    "cached": 31104,
+    "attempts": 34,
+    "retries": 0,
+    "errors": 0,
+    "spans": 95,
+    "n": 12,
+    "latency_median_s": 40.331647515,
+    "decisions": {
+      "publish": 12
+    },
+    "verification_claims": 12
+  },
+  "B": {
+    "rank_ok": 9,
+    "total_ok": 12,
+    "complete": 9,
+    "accepted_wrong": 0,
+    "tools": 31,
+    "raw_calls": 6,
+    "inputs": 31849,
+    "outputs": 3956,
+    "tokens": 35805,
+    "cached": 27776,
+    "attempts": 31,
+    "retries": 0,
+    "errors": 0,
+    "spans": 86,
+    "n": 12,
+    "latency_median_s": 26.691317081500003,
+    "decisions": {
+      "publish": 12
+    },
+    "verification_claims": 12
+  },
+  "all": {
+    "rank_ok": 18,
+    "total_ok": 24,
+    "complete": 18,
+    "accepted_wrong": 2,
+    "tools": 68,
+    "raw_calls": 17,
+    "inputs": 68079,
+    "outputs": 9981,
+    "tokens": 78060,
+    "cached": 58880,
+    "attempts": 65,
+    "retries": 0,
+    "errors": 0,
+    "spans": 181,
+    "n": 24,
+    "latency_median_s": 35.901567578,
+    "decisions": {
+      "publish": 24
+    },
+    "verification_claims": 24
+  }
+}
