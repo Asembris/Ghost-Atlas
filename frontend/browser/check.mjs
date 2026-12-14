@@ -34,7 +34,11 @@ async function open(width, mode = "normal", motion = "reduce") {
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
-    if (/\/scene-[\w-]+\.js$/.test(path)) chunks.push(path);
+    if (/\/scene-[\w-]+\.js$/.test(path)) {
+      chunks.push(path);
+      if (mode === "missing-scene") return route.abort();
+      if (mode === "pending-scene") await gate;
+    }
     if (path.endsWith(".bin")) {
       reads++;
       if (reads === 1 && mode === "delayed") await gate;
@@ -45,6 +49,17 @@ async function open(width, mode = "normal", motion = "reduce") {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
+  if (mode === "pending-scene")
+    await page.addInitScript(() => {
+      sessionStorage.setItem("ghost-atlas:opening", "1");
+      window.draws = 0;
+      const proto = WebGL2RenderingContext.prototype;
+      const draw = proto.drawArrays;
+      proto.drawArrays = function (...args) {
+        window.draws++;
+        return draw.apply(this, args);
+      };
+    });
   if (mode === "no-webgl")
     await page.addInitScript(() => {
       const get = HTMLCanvasElement.prototype.getContext;
@@ -293,6 +308,67 @@ async function interruptions() {
   console.log("Interrupted map, route reversal, resize and motion changes passed");
 }
 
+async function loseContext(canvas) {
+  await canvas.evaluate((node) => {
+    const extension = node.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (extension) extension.loseContext();
+    else node.dispatchEvent(new Event("webglcontextlost"));
+  });
+}
+
+async function lifecycle() {
+  const { page, context, release } = await open(1150, "pending-scene", "no-preference");
+  const globe = page.locator(".colophon-globe");
+  await globe.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(160);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(160);
+  release();
+  await page.locator('.colophon-globe[data-mode="live"]').waitFor();
+  const draws = () => page.evaluate(() => window.draws);
+  const before = await draws();
+  await page.waitForTimeout(250);
+  assert.equal(await draws(), before);
+  await globe.scrollIntoViewIfNeeded();
+  await page.waitForFunction((n) => window.draws > n, before);
+  await globe.getByRole("button", { name: "Pause rotation" }).click();
+  await page.waitForTimeout(120);
+  const paused = await draws();
+  await page.waitForTimeout(200);
+  assert.equal(await draws(), paused);
+  await globe.getByRole("button", { name: "Turn globe left" }).press("Enter");
+  assert.ok((await draws()) > paused);
+  await globe.getByRole("button", { name: "Resume rotation" }).click();
+  await loseContext(globe.locator("canvas"));
+  await page.locator(".colophon-globe[data-mode=still]").waitFor();
+  await context.close();
+  for (const action of ["keyboard", "lost", "reduced", "missing-scene"]) {
+    const { context, page } = await open(1024, action, "no-preference");
+    if (action !== "missing-scene") {
+      await page.locator(".opening[data-beat='0']").waitFor();
+      if (action === "keyboard") {
+        await page.keyboard.press("Tab");
+        await page.locator(".skip-opening:focus").waitFor();
+        await page.keyboard.press("Enter");
+      }
+      if (action === "lost") await loseContext(page.locator(".opening canvas"));
+      if (action === "reduced") await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+    await page.locator(".opening").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+    await page.locator(".primary").click();
+    await page.locator("h1:focus").waitFor();
+    if (action === "missing-scene" || action === "reduced") {
+      await page.locator(".colophon-globe").scrollIntoViewIfNeeded();
+      await page.locator(".colophon-globe[data-mode=still]").waitFor();
+    }
+    await context.close();
+  }
+  console.log(
+    "Delayed globe, offscreen pause, keyboard controls, lost contexts, motion and missing scene passed",
+  );
+}
+
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
   // Probe on a blank page so the check never depends on the app to learn the capability.
@@ -303,6 +379,7 @@ async function cinematic() {
     ),
   );
   await probe.close();
+  if (webgl) await lifecycle();
   if (!webgl) console.log("No hardware WebGL 2 here · verifying the fallback path only");
   for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
@@ -310,7 +387,7 @@ async function cinematic() {
     await intro.waitFor();
     assert.equal(await page.locator(".shell").getAttribute("inert"), "");
     await page.locator(".opening:focus").waitFor();
-    assert.equal(await intro.getByRole("button").count(), 0);
+    await intro.getByRole("button", { name: "Skip opening" }).waitFor({ state: "attached" });
     await intro.locator("canvas").waitFor();
     await page.locator(".opening[data-beat='0']").waitFor();
     if (width === 390) {

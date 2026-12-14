@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { n } from "../format";
 import { getLayer } from "../map/layer";
+import { reducedMotion } from "../motion";
 import type { Beat } from "./scene";
 
 const SEEN = "ghost-atlas:opening";
 
 /** The opening is optional. Reduced motion, no hardware WebGL 2 or a repeat visit skip it. */
 export function supportsOpening() {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (reducedMotion()) return false;
   try {
     // Software rasterizers cannot draw the globe smoothly. Skip rather than stutter.
-    return Boolean(
-      document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
-    );
+    const probe = document
+      .createElement("canvas")
+      .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    if (!probe) return false;
+    probe.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
   } catch {
     return false;
   }
@@ -47,8 +50,19 @@ export function Opening({ rows, total, missing, done }: Props) {
     let dispose: (() => void) | undefined;
     let fade = 0;
     let active = true;
+    const node = canvas.current;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const abort = () => {
+      if (active) done(true);
+    };
+    const visibility = () => {
+      if (document.hidden) abort();
+    };
+    node?.addEventListener("webglcontextlost", abort);
+    preference.addEventListener("change", abort);
+    document.addEventListener("visibilitychange", visibility);
     finish.current = (keyboard = false) => {
-      if (finished.current) return;
+      if (!active || finished.current) return;
       finished.current = true;
       setLeaving(true);
       fade = window.setTimeout(() => done(keyboard), 650);
@@ -67,9 +81,18 @@ export function Opening({ rows, total, missing, done }: Props) {
           end: () => finish.current(),
         }).dispose;
       })
-      .catch(() => finish.current());
+      .catch(() => {
+        if (active) finish.current();
+      });
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Tab") return;
+      if (
+        event.key === "Tab" ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        ["Shift", "Meta", "Alt", "Control"].includes(event.key)
+      )
+        return;
       event.preventDefault();
       finish.current(true);
     };
@@ -78,6 +101,9 @@ export function Opening({ rows, total, missing, done }: Props) {
     window.addEventListener("keydown", key);
     window.addEventListener("wheel", wheel, { passive: true });
     return () => {
+      node?.removeEventListener("webglcontextlost", abort);
+      preference.removeEventListener("change", abort);
+      document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("wheel", wheel);
       active = false;
       window.clearTimeout(patience);
@@ -121,7 +147,10 @@ export function Opening({ rows, total, missing, done }: Props) {
       <p className="opening-mark" aria-hidden="true">
         Ghost <i>Atlas</i>
       </p>
-      <p className="sr">Press any key or select anywhere to continue to the investigation.</p>
+      <p className="sr">Press Escape or select anywhere to continue to the investigation.</p>
+      <button type="button" className="skip-opening" onClick={() => finish.current(true)}>
+        Skip opening
+      </button>
       <div className="opening-caption" aria-live="polite">
         {line && (
           <p key={beat}>

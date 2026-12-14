@@ -3,7 +3,9 @@ import { n } from "./format";
 import type { Investigation } from "./investigation";
 import type { Geometry } from "./map/geometry";
 import { getLayer } from "./map/layer";
+import { useReducedMotion } from "./motion";
 import { supportsOpening } from "./opening/Opening";
+import type { createColophon } from "./opening/scene";
 
 const NORTH_AMERICA = 4;
 const SODIUM = "#ffb547";
@@ -16,7 +18,7 @@ function paintGlobe(canvas: HTMLCanvasElement, geo: Geometry) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = canvas.height = Math.round(size * ratio);
   const ctx = canvas.getContext("2d");
-  if (!ctx || !size) return;
+  if (!ctx || !size) return false;
   ctx.scale(ratio, ratio);
   const r = size * 0.44,
     cx = size / 2,
@@ -51,95 +53,155 @@ function paintGlobe(canvas: HTMLCanvasElement, geo: Geometry) {
       ctx.fillRect(cx + x * r, cy - y * r, lit ? 1.1 : 0.9, lit ? 1.1 : 0.9);
     }
   }
+  return true;
 }
 
 function Globe({ rows }: { rows: number }) {
+  const figure = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [mode, setMode] = useState<"idle" | "live" | "still" | "none">("idle");
+  const live = useRef<ReturnType<typeof createColophon> | null>(null);
+  const [mode, setMode] = useState<"idle" | "still" | "live" | "none">("idle");
+  const [visible, setVisible] = useState(false);
+  const [started, start] = useState(false);
+  const [paused, pause] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const still = useReducedMotion() || fallback;
+
+  useEffect(() => {
+    const el = figure.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setFallback(true);
+      start(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      const inView = Boolean(entry?.isIntersecting);
+      setVisible(inView);
+      if (inView) start(true);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const node = canvas.current;
-    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (!node || !started) return;
     let active = true;
-    let live: { setActive: (on: boolean) => void; dispose: () => void } | undefined;
-    let started = false;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const visible = Boolean(entry?.isIntersecting);
-        live?.setActive(visible);
-        if (!visible || started) return;
-        started = true;
-        // Only load anything once the colophon is about to be seen.
-        if (supportsOpening()) {
-          Promise.all([import("./opening/scene"), getLayer(rows)])
-            .then(([{ createColophon }, geo]) => {
-              if (!active) return;
-              live = createColophon(node, geo);
-              live.setActive(true);
-              setMode("live");
-            })
-            .catch(() => active && setMode("none"));
-        } else {
-          getLayer(rows)
-            .then((geo) => {
-              if (!active) return;
-              paintGlobe(node, geo);
-              setMode("still");
-            })
-            .catch(() => active && setMode("none"));
+    let observer: ResizeObserver | undefined;
+    const degrade = () => {
+      if (active) setFallback(true);
+    };
+    node.addEventListener("webglcontextlost", degrade);
+    async function mount(node: HTMLCanvasElement) {
+      const geo = await getLayer(rows);
+      if (!active) return;
+      if (still) {
+        const redraw = () => {
+          if (active) setMode(paintGlobe(node, geo) ? "still" : "none");
+        };
+        redraw();
+        if (typeof ResizeObserver !== "undefined") {
+          observer = new ResizeObserver(redraw);
+          observer.observe(node);
         }
-      },
-      { rootMargin: "160px" },
-    );
-    observer.observe(node);
+        return;
+      }
+      if (!supportsOpening()) return degrade();
+      try {
+        const { createColophon } = await import("./opening/scene");
+        if (!active) return;
+        live.current = createColophon(node, geo, degrade);
+        setMode("live");
+      } catch {
+        degrade();
+      }
+    }
+    setMode("idle");
+    mount(node).catch(() => {
+      if (active) setMode("none");
+    });
     return () => {
       active = false;
-      observer.disconnect();
-      live?.dispose();
+      observer?.disconnect();
+      node.removeEventListener("webglcontextlost", degrade);
+      live.current?.dispose();
+      live.current = null;
     };
-  }, [rows]);
+  }, [rows, started, still]);
+
+  // The chunk can finish loading after the user has scrolled past the globe.
+  useEffect(() => {
+    if (mode !== "live") return;
+    const sync = () => live.current?.setActive(visible && !document.hidden && !paused);
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, [mode, visible, paused]);
+
   return (
-    <figure className="colophon-globe" data-mode={mode}>
+    <figure ref={figure} className="colophon-globe" data-mode={mode}>
       <canvas
+        key={still ? "still" : "gpu"}
         ref={canvas}
         role="img"
         aria-label={`Globe of all ${n(rows)} records drawn from CSV coordinates. In-scope North American airports in amber.`}
       />
       <figcaption>
         {n(rows)} records · CSV positions
-        {mode === "live" && <span> · drag to turn</span>}
+        {mode === "live" && (
+          <>
+            <span> · drag to turn</span>
+            <div className="globe-controls">
+              <button
+                type="button"
+                aria-label="Turn globe left"
+                onClick={() => live.current?.turn(-1)}
+              >
+                ←
+              </button>
+              <button type="button" onClick={() => pause(!paused)}>
+                {paused ? "Resume rotation" : "Pause rotation"}
+              </button>
+              <button
+                type="button"
+                aria-label="Turn globe right"
+                onClick={() => live.current?.turn(1)}
+              >
+                →
+              </button>
+            </div>
+          </>
+        )}
       </figcaption>
     </figure>
   );
 }
 
 export function Colophon({ data, onReturn }: { data: Investigation; onReturn: () => void }) {
-  const all = data?.evidence.summary.all;
-  const rows = data?.evidence.loads.A.rows;
+  const all = data.evidence.summary.all;
+  const rows = data.evidence.loads.A.rows;
   return (
     <footer className="colophon">
       <div className="colophon-main">
         <div className="colophon-copy">
           <p className="label">Colophon</p>
-          {all ? (
-            <p className="closing">
-              All {all.total_ok} totals passed. <em>The atlas keeps</em> what two tools lost.
-            </p>
-          ) : (
-            <p className="closing">A reconstruction of archived evidence.</p>
-          )}
+
+          <p className="closing">
+            All {all.total_ok} totals passed. <em>The atlas keeps</em> what two tools lost.
+          </p>
+
           <dl className="facts">
-            {all && data && (
-              <div>
-                <dt>Evidence</dt>
-                <dd>
-                  {all.n} executions · {all.tools} tool calls · {data.evidence.pairs.length} matched
-                  pairs
-                </dd>
-              </div>
-            )}
+            <div>
+              <dt>Evidence</dt>
+              <dd>
+                {all.n} executions · {all.tools} tool calls · {data.evidence.pairs.length} matched
+                pairs
+              </dd>
+            </div>
             <div>
               <dt>Source</dt>
-              <dd>OurAirports snapshot{rows ? ` · ${n(rows)} records` : ""}</dd>
+              <dd>OurAirports snapshot · {n(rows)} records</dd>
             </div>
             <div>
               <dt>Traces</dt>
@@ -162,7 +224,7 @@ export function Colophon({ data, onReturn }: { data: Investigation; onReturn: ()
             Back to the question <span aria-hidden="true">↑</span>
           </button>
         </div>
-        {rows && <Globe rows={rows} />}
+        <Globe rows={rows} />
       </div>
       <div className="colophon-bar">
         <span className="brand-small">

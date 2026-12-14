@@ -93,8 +93,8 @@ const pointFragment = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord * 2.0 - 1.0);
     if (d > 1.0) discard;
-    float disc = smoothstep(1.0, 0.2, d);
-    float ring = smoothstep(0.22, 0.02, abs(d - 0.72));
+    float disc = 1.0 - smoothstep(0.2, 1.0, d);
+    float ring = 1.0 - smoothstep(0.02, 0.22, abs(d - 0.72));
     gl_FragColor = vec4(vColor, mix(disc, ring, vGhost) * vAlpha);
   }
 `;
@@ -293,9 +293,11 @@ export function createOpening(canvas: HTMLCanvasElement, geo: Geometry, options:
   air.renderOrder = 3;
   scene.add(body, lines, points, air);
 
+  let landing: { x: number; y: number; z: number } | null = null;
   let width = 0,
     height = 0;
   function resize() {
+    landing = null;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -313,7 +315,6 @@ export function createOpening(canvas: HTMLCanvasElement, geo: Geometry, options:
   window.addEventListener("resize", resize);
 
   // Camera end state: the flat atlas covers the page map exactly.
-  let landing: { x: number; y: number; z: number } | null = null;
   function land() {
     const tan = Math.tan((camera.fov * Math.PI) / 360);
     let rect = options.target();
@@ -367,7 +368,13 @@ export function createOpening(canvas: HTMLCanvasElement, geo: Geometry, options:
       oy = wide ? -0.04 : -0.62 * (globeZ / 3.7);
     camera.position.set(mix(ox, end.x, k), mix(oy, end.y, k), mix(globeZ, end.z, k));
     camera.lookAt(camera.position.x, camera.position.y, 0);
-    renderer.render(scene, camera);
+    try {
+      renderer.render(scene, camera);
+    } catch {
+      ended = true;
+      options.end();
+      return;
+    }
     const beat: Beat = t < 1.9 ? 0 : t < 3.75 ? 1 : t < 5.4 ? 2 : 3;
     if (beat !== last) {
       last = beat;
@@ -388,7 +395,7 @@ export function createOpening(canvas: HTMLCanvasElement, geo: Geometry, options:
       for (const g of [pointGeometry, lineGeometry, bodyGeometry, airGeometry]) g.dispose();
       for (const m of [pointMaterial, lineMaterial, bodyMaterial, airMaterial]) m.dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
   };
 }
@@ -419,11 +426,11 @@ const colophonFragment = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord * 2.0 - 1.0);
     if (d > 1.0) discard;
-    gl_FragColor = vec4(vColor, smoothstep(1.0, 0.2, d) * vAlpha);
+    gl_FragColor = vec4(vColor, (1.0 - smoothstep(0.2, 1.0, d)) * vAlpha);
   }
 `;
 
-export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
+export function createColophon(canvas: HTMLCanvasElement, geo: Geometry, failed: () => void) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   const scene = new Scene();
@@ -486,6 +493,13 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
   air.renderOrder = 2;
   scene.add(body, points, air);
 
+  function draw() {
+    try {
+      renderer.render(scene, camera);
+    } catch {
+      failed();
+    }
+  }
   function resize() {
     const size = canvas.clientWidth;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -494,7 +508,9 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
     camera.aspect = size / Math.max(1, canvas.clientHeight);
     camera.updateProjectionMatrix();
     u.uScale.value = ratio * canvas.clientHeight * 0.0125;
+    if (!running) draw();
   }
+  let running = false;
   resize();
   window.addEventListener("resize", resize);
 
@@ -505,18 +521,20 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
     lastX = 0,
     lastT = 0;
   const down = (e: PointerEvent) => {
+    if (!e.isPrimary || e.button !== 0) return;
     dragging = true;
     lastX = e.clientX;
     lastT = performance.now();
     canvas.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging || !e.isPrimary) return;
     const now = performance.now();
     const dx = e.clientX - lastX;
     const turn = (dx / Math.max(1, canvas.clientWidth)) * Math.PI * 1.4;
     u.uSpin.value += turn;
-    velocity = turn / Math.max(0.008, (now - lastT) / 1000);
+    velocity = Math.max(-3, Math.min(3, turn / Math.max(0.008, (now - lastT) / 1000)));
+    if (!running) draw();
     lastX = e.clientX;
     lastT = now;
   };
@@ -527,9 +545,9 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
   canvas.addEventListener("pointermove", move);
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("lostpointercapture", up);
 
   let frame = 0,
-    running = false,
     last = performance.now();
   const start = last;
   function tick(now: number) {
@@ -541,17 +559,25 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
       u.uSpin.value += velocity * dt;
     }
     u.uTime.value = (now - start) / 1000;
-    renderer.render(scene, camera);
+    draw();
     if (running) frame = requestAnimationFrame(tick);
   }
   return {
+    turn(direction: number) {
+      u.uSpin.value += (direction * Math.PI) / 6;
+      velocity = drift;
+      if (!running) draw();
+    },
     setActive(on: boolean) {
       if (on === running) return;
       running = on;
       if (on) {
         last = performance.now();
         frame = requestAnimationFrame(tick);
-      } else cancelAnimationFrame(frame);
+      } else {
+        dragging = false;
+        cancelAnimationFrame(frame);
+      }
     },
     dispose() {
       running = false;
@@ -561,12 +587,13 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
       canvas.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerup", up);
       canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("lostpointercapture", up);
       for (const g of [geometry, bodyGeometry, airGeometry]) g.dispose();
       material.dispose();
       (body.material as ShaderMaterial).dispose();
       (air.material as ShaderMaterial).dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
   };
 }

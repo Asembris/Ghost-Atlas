@@ -584,6 +584,18 @@ small {
 .opening:focus {
   outline: none;
 }
+.skip-opening {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.6rem;
+  z-index: 2;
+  color: var(--sodium);
+  background: var(--night);
+}
+.skip-opening:not(:focus) {
+  clip-path: inset(50%);
+}
 .opening-caption {
   position: absolute;
   left: clamp(1.2rem, 6vw, 6rem);
@@ -1344,6 +1356,20 @@ select {
 }
 .colophon-globe[data-mode="none"] {
   display: none;
+}
+.globe-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+.globe-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--muted);
+  font: inherit;
+  padding: 0.5rem;
 }
 .colophon-bar {
   display: flex;
