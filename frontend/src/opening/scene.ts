@@ -392,3 +392,181 @@ export function createOpening(canvas: HTMLCanvasElement, geo: Geometry, options:
     },
   };
 }
+
+// ── Colophon globe ──────────────────────────────────────────────────────────
+// All records on a slowly turning globe. Drag to turn it; it coasts and settles back
+// into a slow drift. Renders only while visible.
+const colophonVertex = /* glsl */ `
+  attribute float aKind;
+  attribute float aSeed;
+  uniform float uSpin, uTilt, uScale, uTime;
+  varying vec3 vColor;
+  varying float vAlpha;
+  vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); }
+  vec3 rotX(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(rotX(rotY(position, uSpin), uTilt), 1.0);
+    gl_Position = projectionMatrix * mv;
+    vColor = mix(vec3(0.5, 0.6, 0.72), vec3(1.0, 0.72, 0.3), aKind);
+    float twinkle = 0.85 + 0.15 * sin(uTime * 1.7 + aSeed * 53.0);
+    vAlpha = mix(0.34, 0.7, aKind) * twinkle;
+    gl_PointSize = mix(1.0, 1.35, aKind) * uScale / -mv.z;
+  }
+`;
+const colophonFragment = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord * 2.0 - 1.0);
+    if (d > 1.0) discard;
+    gl_FragColor = vec4(vColor, smoothstep(1.0, 0.2, d) * vAlpha);
+  }
+`;
+
+export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(30, 1, 0.1, 50);
+  camera.position.set(0, 0, 4.1);
+
+  const count = geo.flags.length;
+  const pos = new Float32Array(count * 3),
+    kind = new Float32Array(count),
+    seeds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const flag = geo.flags[i] ?? 0;
+    sphere(geo.x[i] ?? 0, geo.y[i] ?? 0, pos, i * 3);
+    kind[i] = (flag & 7) === NORTH_AMERICA && flag & 8 ? 1 : 0;
+    seeds[i] = seed(i);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(pos, 3));
+  geometry.setAttribute("aKind", new BufferAttribute(kind, 1));
+  geometry.setAttribute("aSeed", new BufferAttribute(seeds, 1));
+  const u = {
+    uSpin: { value: (100 * Math.PI) / 180 },
+    uTilt: { value: 0.42 },
+    uScale: { value: 1 },
+    uTime: { value: 0 },
+  };
+  const material = new ShaderMaterial({
+    vertexShader: colophonVertex,
+    fragmentShader: colophonFragment,
+    uniforms: u,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
+  const bodyGeometry = new SphereGeometry(0.992, 64, 32);
+  const airGeometry = new SphereGeometry(1.14, 64, 32);
+  const body = new Mesh(
+    bodyGeometry,
+    new ShaderMaterial({
+      vertexShader: glowVertex,
+      fragmentShader: bodyFragment,
+      uniforms: { uOpacity: { value: 1 } },
+    }),
+  );
+  const air = new Mesh(
+    airGeometry,
+    new ShaderMaterial({
+      vertexShader: glowVertex,
+      fragmentShader: atmosphereFragment,
+      uniforms: { uOpacity: { value: 0.9 } },
+      side: BackSide,
+      transparent: true,
+      depthWrite: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  const points = new Points(geometry, material);
+  body.renderOrder = 0;
+  points.renderOrder = 1;
+  air.renderOrder = 2;
+  scene.add(body, points, air);
+
+  function resize() {
+    const size = canvas.clientWidth;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(size, canvas.clientHeight, false);
+    camera.aspect = size / Math.max(1, canvas.clientHeight);
+    camera.updateProjectionMatrix();
+    u.uScale.value = ratio * canvas.clientHeight * 0.0105;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Drag with inertia. Horizontal drags turn the globe; vertical page scrolling still works.
+  const drift = 0.06;
+  let velocity = drift,
+    dragging = false,
+    lastX = 0,
+    lastT = 0;
+  const down = (e: PointerEvent) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastT = performance.now();
+    canvas.setPointerCapture(e.pointerId);
+  };
+  const move = (e: PointerEvent) => {
+    if (!dragging) return;
+    const now = performance.now();
+    const dx = e.clientX - lastX;
+    const turn = (dx / Math.max(1, canvas.clientWidth)) * Math.PI * 1.4;
+    u.uSpin.value += turn;
+    velocity = turn / Math.max(0.008, (now - lastT) / 1000);
+    lastX = e.clientX;
+    lastT = now;
+  };
+  const up = () => {
+    dragging = false;
+  };
+  canvas.addEventListener("pointerdown", down);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+
+  let frame = 0,
+    running = false,
+    last = performance.now();
+  const start = last;
+  function tick(now: number) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!dragging) {
+      // Coast, then ease back toward the slow drift.
+      velocity += (drift - velocity) * Math.min(1, dt * 1.6);
+      u.uSpin.value += velocity * dt;
+    }
+    u.uTime.value = (now - start) / 1000;
+    renderer.render(scene, camera);
+    if (running) frame = requestAnimationFrame(tick);
+  }
+  return {
+    setActive(on: boolean) {
+      if (on === running) return;
+      running = on;
+      if (on) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      } else cancelAnimationFrame(frame);
+    },
+    dispose() {
+      running = false;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+      for (const g of [geometry, bodyGeometry, airGeometry]) g.dispose();
+      material.dispose();
+      (body.material as ShaderMaterial).dispose();
+      (air.material as ShaderMaterial).dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
