@@ -6,13 +6,43 @@ import pytest
 
 from ghost_atlas import export
 from ghost_atlas.analysis_tools import ORDER, TOOLS
-from ghost_atlas.paths import EVIDENCE
+from ghost_atlas.paths import EVIDENCE, ROOT
 from ghost_atlas.run import read
 
 
 @pytest.fixture(scope="module")
 def exhibit():
     return read(export.PUBLIC)
+
+
+def test_story_scorecard(exhibit):
+    story = (ROOT / "docs/STORY.md").read_text(encoding="utf8")
+    rows = []
+    for arm in "AB":
+        s = exhibit["summary"][arm]
+        rows.append(
+            [
+                f"{s['total_ok']}/{s['n']}",
+                f"{s['complete']}/{s['n']}",
+                f"{s['mismatches']}/{s['tools']}",
+                f"{s['mismatch_runs']}/{s['n']}",
+                f"{s['raw_runs']}/{s['n']}",
+                str(s["attempts"]),
+                f"{s['tokens']:,}",
+                f"{s['latency_median_s']:.2f} s",
+            ]
+        )
+    table = [
+        line.split(" | ")[1:] for line in story.splitlines() if line.startswith("| ")
+    ][1:]
+    assert table == [[left, right + " |"] for left, right in zip(*rows, strict=True)]
+    c = exhibit["comparison"]
+    assert f"{-c['token_delta']:,} fewer tokens ({-c['token_change_pct']}%)" in story
+    assert f"fewer tokens in {c['fewer_tokens']} of {len(exhibit['pairs'])}" in story
+    assert f"faster in {c['faster']} of {len(exhibit['pairs'])}" in story
+    for run in ("T3-A2", "T3-B2"):
+        seconds = exhibit["runs"][run]["observed"]["latency_ms"] / 1000
+        assert f"{seconds:.2f} seconds" in story
 
 
 def test_contract(exhibit):

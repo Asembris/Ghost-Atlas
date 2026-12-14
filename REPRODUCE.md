@@ -11,6 +11,7 @@ uv run --offline --frozen ruff format --check .
 uv run --offline --frozen python -m pytest -q
 uv run --offline --frozen python -m ghost_atlas.probe
 uv run --offline --frozen python -m ghost_atlas.replay
+uv run --offline --frozen python -m ghost_atlas.export
 ```
 
 ## What the checks establish
@@ -20,11 +21,14 @@ uv run --offline --frozen python -m ghost_atlas.replay
 * The [replay record](evidence/replay.json) retains the ordered tool names and arguments, numerical ranking entries, totals and a digest of each case's ordered tool results. The digest covers the returned values without reference IDs, serialized as compact JSON with sorted object keys. No message text, provider IDs, span IDs, private URLs or timings are needed.
 * Replay runs all 68 calculations on the original inputs, checks each output digest, compares the results with direct CSV counts and reconciles numerical scores with [the aggregates](evidence/metrics.json). The nine default-import differences and zero repaired-import differences are expected. Replaying the calculations cannot measure a fresh model's behavior or reproduce network performance.
 
+The export check reads the pinned per-run observations in the [public exhibit](exports/ghost-atlas.v1.json), rebuilds the other fields from the replay and CSV files, verifies aggregate agreement and compares canonical bytes. The [contract](docs/CONTRACT.md) defines what can be reproduced without the original traces.
+
 ## Additional checks with the local archive
 
-Only a workstation holding the original untracked evidence and local Sentry project slug can run this second layer. These commands also operate offline.
+Only a workstation holding the original untracked evidence and local Sentry project slug can run this second layer. These commands also operate offline. On first setup, run the archive export with `--write` to generate the ignored `.private/SENTRY_CAPTURE.md` and regenerate the sanitized exhibit. This writes only those two files. Omit the option for read-only verification.
 
 ```sh
+uv run --offline --frozen python -m ghost_atlas.archive_export
 uv run --offline --frozen python -m pytest -q tests/private_archive.py
 uv run --offline --frozen python -m ghost_atlas.reconcile
 ```

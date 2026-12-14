@@ -4,6 +4,10 @@ Ghost Atlas studies whether a reporting agent can spot errors shared by several 
 
 The [registered protocol](evidence/PROTOCOL.md) covers six questions, two parser settings and two repeats per setting. The recorded agent recovered the correct total in all 24 cases. Nine of twelve reports in each arm met the structured completion rules. The original hypothesis did not meet its GO threshold. See the [measured results](evidence/metrics.json) and [reproduction guide](REPRODUCE.md).
 
+## Explore the evidence
+
+The [story brief](docs/STORY.md) follows three pairs from the final answer back to the tool results. The [v1 exhibit](exports/ghost-atlas.v1.json) covers every execution. See the [data contract](docs/CONTRACT.md) for units and scoring, and the [capture plan](docs/SCREENSHOTS.md) for the supporting Sentry views.
+
 ## Quick start
 
 Use Python 3.12 and uv. Only the installation step needs package downloads. No provider credentials, Sentry access or model calls are required.
@@ -13,6 +17,7 @@ uv sync --locked --no-build
 uv run --offline --frozen python -m pytest -q
 uv run --offline --frozen python -m ghost_atlas.probe
 uv run --offline --frozen python -m ghost_atlas.replay
+uv run --offline --frozen python -m ghost_atlas.export
 ```
 
 ## Repository layout
