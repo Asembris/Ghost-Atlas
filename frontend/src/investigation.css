@@ -1,0 +1,406 @@
+/* Map paint reads these colors. Position and density live in map/geometry.ts. */
+.plot {
+  --grid: #30516b;
+  --points: #9bd0ff;
+  --highlight: #ffc65b;
+  position: relative;
+  background: #102d44;
+  color: white;
+  border-radius: 0.45rem;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  aspect-ratio: 2;
+  display: block;
+  cursor: crosshair;
+}
+.map-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 1rem;
+  background: #102d44;
+}
+.map-message button {
+  color: var(--ink);
+}
+.geography {
+  min-width: 0;
+}
+.geotable caption,
+.results caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.8rem 0 0.35rem;
+}
+.geotable td,
+.geotable th,
+.results td,
+.results th {
+  padding: 0.1rem 0.15rem;
+  height: 2.8rem;
+}
+.geotable button,
+.results button,
+.trace-link {
+  color: var(--accent);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border: 0;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+.trace-link {
+  margin-top: 0.35rem;
+}
+.geotable button:where(:hover),
+.results button:where(:hover),
+.trace-link:hover {
+  color: #103683;
+}
+.geotable .highlight {
+  background: var(--wash);
+}
+.switches {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.switches button {
+  flex: 1;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+}
+[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--wash);
+}
+.map-title,
+.legend,
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+.map-title,
+.legend {
+  margin: 0.7rem 0;
+  font-size: 0.9rem;
+}
+.legend {
+  font-weight: 650;
+}
+.hint,
+small {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+.stories,
+.results {
+  border-top: 1px solid var(--rule);
+  padding: 1.5rem 0;
+}
+h2,
+h3,
+h4 {
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.7rem;
+}
+h4 {
+  margin-top: 1rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.cards button {
+  text-align: left;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.7rem;
+  padding: 1rem;
+}
+.cards strong {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.cards span:last-child {
+  margin-top: auto;
+  color: var(--accent);
+  font-weight: 650;
+}
+.results p,
+.comparison p,
+.report p {
+  max-width: 75ch;
+  margin: 0.75rem 0;
+}
+.results h2:not(:first-child) {
+  margin-top: 2rem;
+}
+.summary {
+  display: block;
+  min-height: 0;
+}
+@media (min-width: 52rem) {
+  .summary .copy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+    align-items: start;
+  }
+  .summary figure {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    margin: 0;
+  }
+  .summary .trace-link {
+    justify-self: start;
+  }
+}
+.sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  width: min(72rem, 96vw);
+  max-width: 100%;
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+  border: 0;
+  color: inherit;
+  border-radius: 0.6rem;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #12263ac9;
+}
+.dialog-head,
+.dialog-body {
+  padding: 1rem clamp(1rem, 3vw, 2rem);
+}
+.dialog-head {
+  background: white;
+  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.dialog-head :where(h2) {
+  margin: 0;
+  font-size: 1.2rem;
+}
+dialog :focus {
+  scroll-margin-block: 6rem 1rem;
+}
+.picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: end;
+  margin: 1rem 0;
+}
+.picker label {
+  min-width: 0;
+  font-weight: 600;
+}
+select {
+  width: 100%;
+  font: inherit;
+  min-height: 2.875rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.3rem;
+  background: white;
+  color: inherit;
+  padding: 0.4rem;
+}
+.inspection {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.6fr);
+  gap: 2rem;
+  margin: 1.25rem 0;
+}
+.timeline button {
+  width: 100%;
+  text-align: left;
+  display: block;
+  margin: 0.4rem 0;
+  padding: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.timeline small {
+  display: block;
+}
+.timeline .linked small::before {
+  content: "↳ ";
+  color: var(--accent);
+}
+.timeline .linked {
+  border-left: 4px solid var(--accent);
+}
+.timeline [aria-pressed="true"] {
+  box-shadow: inset 0.22rem 0 var(--accent);
+}
+.layers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.layers > div {
+  border-top: 2px solid var(--rule);
+  font-size: 0.9rem;
+}
+.layers p + p,
+.timeline .hint {
+  margin-top: 0.6rem;
+}
+.warning {
+  padding: 0.6rem;
+  margin-top: 0.7rem;
+  background: #fff2ce;
+}
+.comparison {
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 55rem) {
+  .inspection,
+  .picker,
+  .layers,
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .timeline > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .timeline h4 {
+    width: 100%;
+  }
+  .timeline > div button {
+    flex: 1 1 9rem;
+    margin: 0;
+  }
+  .layers {
+    gap: 0.55rem;
+  }
+  .layers h4 {
+    margin: 0.5rem 0;
+  }
+  .inspection {
+    gap: 1rem;
+  }
+}
+@media (max-width: 48rem) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1rem;
+  }
+  .guide .copy {
+    display: contents;
+  }
+  .guide .actions,
+  .guide h1 {
+    margin: 0;
+  }
+  .guide .trace-link {
+    order: 1;
+    justify-self: start;
+  }
+  .guide figure {
+    order: 2;
+    margin: 0;
+  }
+  .guide {
+    gap: 0.9rem;
+  }
+  .guide .actions :where(button) {
+    padding: 0.6rem;
+  }
+  nav :where(button) {
+    padding: 0.4rem 0.15rem;
+  }
+  nav span {
+    display: inline;
+  }
+  .dialog-head {
+    padding: 0.6rem;
+  }
+  .dialog-head h2 {
+    font-size: 1rem;
+  }
+  .dialog-body {
+    padding: 0.8rem;
+  }
+  dialog {
+    max-height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+  }
+  .results table {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 26rem) {
+  nav span {
+    display: none;
+  }
+  .results td,
+  .results th {
+    padding: 0.15rem;
+  }
+  .results button {
+    font-size: 0.8rem;
+  }
+  .primary span {
+    display: none;
+  }
+  .switches button {
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto;
+  }
+}
+.detail {
+  scroll-margin-top: 5rem;
+  min-width: 0;
+}
+.return {
+  display: none;
+}
+@media (max-width: 55rem) {
+  .return {
+    display: block;
+    margin-bottom: 1rem;
+  }
+}
+@media (forced-colors: active) {
+  [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

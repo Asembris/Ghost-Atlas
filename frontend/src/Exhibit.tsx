@@ -1,39 +1,15 @@
 import type { ReactNode } from "react";
-import type { Run } from "./evidence";
+import { n } from "./format";
 import type { Investigation, Stage } from "./investigation";
 
-const format = new Intl.NumberFormat("en-US");
-const n = format.format;
-const names = {
-  AF: "Africa",
-  AN: "Antarctica",
-  AS: "Asia",
-  EU: "Europe",
-  NA: "North America",
-  OC: "Oceania",
-  SA: "South America",
-  CA: "Canada",
-};
-
-function Ranking({ ranking }: { ranking: Run["ranking"] }) {
-  const max = Math.max(...ranking.map((r) => r.count));
-  return (
-    <ol className="ranking">
-      {ranking.map(({ label, count }) => (
-        <li key={label}>
-          <span>{names[label]}</span>
-          <span className="track" aria-hidden="true">
-            <span style={{ width: `${(100 * count) / max}%` }} />
-          </span>
-          <strong>{n(count)}</strong>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 type Row = [string, number | string, number | string];
-function Comparison({ headings, rows }: { headings: [string, string, string]; rows: Row[] }) {
+export function Comparison({
+  headings,
+  rows,
+}: {
+  headings: [string, string, string];
+  rows: Row[];
+}) {
   return (
     <table>
       <thead>
@@ -78,13 +54,21 @@ export function scene(stage: Stage, { opening, evidence }: Investigation): Scene
         heading: `How did ${n(leader.count)} airports disappear?`,
         description: (
           <>
-            The AI agent correctly ranked North America first. Two of its tools missed every airport
-            there.
+            The agent correctly ranked North America first among {n(a.total)} airports. Two of its
+            tools missed every airport there.
           </>
         ),
-        source: `${pair.baseline} · Final report`,
-        caption: "Airports by continent",
-        content: <Ranking ranking={a.ranking} />,
+        source: `${pair.baseline} / ${pair.repaired} · Final reports`,
+        caption: "Reported leader",
+        content: (
+          <Comparison
+            headings={["Continent", "Default", "Repaired"]}
+            rows={[
+              ["North America", n(leader.count), n(leader.count)],
+              ["All airports", n(a.total), n(opening.b.total)],
+            ]}
+          />
+        ),
         note: `${scope}. Both runs reported the same leader and total.`,
       };
     case "Omission":

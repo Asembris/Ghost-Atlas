@@ -22,9 +22,11 @@ it("walks from the recorded T1 answer to all pilot results", async () => {
   render(<App investigation={investigation} />);
   screen.getByText("Recorded replay");
   screen.getByRole("heading", { name: "How did 20,038 airports disappear?" });
-  screen.getByText("North America");
+  screen.getByRole("button", { name: "North America" });
   click("Inspect the tools");
-  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading")));
+  await waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })),
+  );
   screen.getByRole("row", { name: "By continent 28,022 20,038" });
   screen.getByRole("row", { name: "All rows 48,060 0" });
   click("Check the second grouping");
