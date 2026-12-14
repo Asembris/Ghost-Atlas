@@ -49,6 +49,14 @@ async function open(width, mode = "normal", motion = "reduce") {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
+  if (mode === "uninterrupted")
+    await page.addInitScript(() => {
+      window.beats = [];
+      new MutationObserver(() => {
+        const beat = document.querySelector(".opening")?.dataset.beat;
+        if (beat && beat !== "loading" && beat !== window.beats.at(-1)) window.beats.push(beat);
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-beat"] });
+    });
   if (mode === "pending-scene")
     await page.addInitScript(() => {
       sessionStorage.setItem("ghost-atlas:opening", "1");
@@ -380,7 +388,7 @@ async function lifecycle() {
   for (const action of ["keyboard", "lost", "reduced", "missing-scene"]) {
     const { context, page } = await open(1024, action, "no-preference");
     if (action !== "missing-scene") {
-      await page.locator(".opening[data-beat='0']").waitFor();
+      await page.locator(".opening:not([data-beat=loading])").waitFor();
       if (action === "keyboard") {
         await page.keyboard.press("Tab");
         await page.locator(".skip-opening:focus").waitFor();
@@ -404,6 +412,21 @@ async function lifecycle() {
   );
 }
 
+// Record the actual sequence from navigation onward. The skip tests can then
+// interrupt any rendered frame without racing a specific short caption.
+async function playback() {
+  const { page, context } = await open(720, "uninterrupted", "no-preference");
+  await page.waitForFunction(() => window.beats.includes("3"), undefined, { timeout: 15000 });
+  await page.setViewportSize({ width: 920, height: 680 });
+  await page.locator(".opening").waitFor({ state: "detached" });
+  assert.deepEqual(await page.evaluate(() => window.beats), ["0", "1", "2", "3"]);
+  assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+  await page.locator(".primary").click();
+  await page.locator("h1:focus").waitFor();
+  await context.close();
+  console.log("All opening captions, resize and automatic handoff passed");
+}
+
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
   // Probe on a blank page so the check never depends on the app to learn the capability.
@@ -414,7 +437,10 @@ async function cinematic() {
     ),
   );
   await probe.close();
-  if (webgl) await lifecycle();
+  if (webgl) {
+    await playback();
+    await lifecycle();
+  }
   if (!webgl) console.log("No hardware WebGL 2 here · verifying the fallback path only");
   for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
@@ -424,7 +450,7 @@ async function cinematic() {
     await page.locator(".opening:focus").waitFor();
     await intro.getByRole("button", { name: "Skip opening" }).waitFor({ state: "attached" });
     await intro.locator("canvas").waitFor();
-    await page.locator(".opening[data-beat='0']").waitFor();
+    await page.locator(".opening:not([data-beat=loading])").waitFor();
     if (width === 390) {
       // A tap anywhere leaves at once. Focus starts where a fresh load would.
       await intro.click({ position: { x: 40, y: 400 } });
