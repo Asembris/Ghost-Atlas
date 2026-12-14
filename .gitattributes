@@ -3,3 +3,4 @@
 # The registration and audit hashes cover the exact original bytes.
 data/** -text !eol whitespace=cr-at-eol
 evidence/** -text !eol whitespace=cr-at-eol
+frontend/src/map/airports.bin binary

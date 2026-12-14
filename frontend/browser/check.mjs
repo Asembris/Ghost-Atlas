@@ -1,0 +1,249 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { AxeBuilder } from "@axe-core/playwright";
+import { chromium } from "playwright-core";
+
+const data = JSON.parse(readFileSync("../exports/ghost-atlas.v1.json", "utf8"));
+const origin = "http://127.0.0.1:4319";
+const browser = await chromium.launch({
+  channel: process.platform === "win32" ? "msedge" : "chrome",
+  headless: true,
+});
+const errors = [];
+const external = [];
+const n = new Intl.NumberFormat("en-US").format;
+
+// Only the built files may resolve, even on a machine with network access.
+async function open(width, mode = "normal") {
+  const context = await browser.newContext({
+    viewport: { width, height: 850 },
+    reducedMotion: "reduce",
+    serviceWorkers: "block",
+  });
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  let reads = 0;
+  await context.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) {
+      external.push(url.host);
+      return route.abort();
+    }
+    const path = url.pathname === "/" ? "/index.html" : url.pathname;
+    if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
+    if (path.endsWith(".bin")) {
+      reads++;
+      if (reads === 1 && mode === "delayed") await gate;
+      if (reads === 1 && mode === "damaged") return route.fulfill({ body: "invalid" });
+    }
+    return route.fulfill({ path: `dist${path}` });
+  });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.setDefaultTimeout(6000);
+  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.locator(".primary").waitFor();
+  return { context, page, release, reads: () => reads };
+}
+
+async function accessibility(page) {
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  assert.deepEqual(
+    result.violations.map((v) => [v.id, v.nodes.map((node) => node.target)]),
+    [],
+  );
+}
+async function fits(page) {
+  assert.equal(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        [...document.querySelectorAll("dialog[open]")].every((d) => d.scrollWidth <= d.clientWidth),
+    ),
+    true,
+  );
+}
+
+async function guide(width) {
+  const { context, page, reads } = await open(width);
+  const ready = page.locator("main canvas[data-state=ready]");
+  await ready.waitFor();
+  // Compare the highlighted region, allowing raster antialiasing across redraws.
+  const highlight = () =>
+    ready.evaluate((c) => {
+      const pixels = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let gold = 0;
+      for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > 200 && pixels[i + 2] < 150) gold++;
+      return gold;
+    });
+  const initial = await highlight();
+  assert.ok(initial > 0);
+  // Click a rendered point without assuming a particular viewport or airport.
+  const point = await ready.evaluate((canvas) => {
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] > 200 && pixels[i + 2] < 150) {
+        return { x: (i / 4) % canvas.width, y: Math.floor(i / 4 / canvas.width) };
+      }
+    }
+  });
+  assert.ok(point);
+  await ready.click({ position: point });
+  const north = page.getByRole("button", { name: "North America", exact: true });
+  assert.equal(await north.getAttribute("aria-pressed"), "true");
+  await north.click();
+  assert.match(await page.locator("main").ariaSnapshot(), /How did 20,038 airports disappear/);
+  assert.ok(
+    await page
+      .locator(".primary")
+      .evaluate((el) => el.getBoundingClientRect().bottom < innerHeight),
+  );
+  const stages = page.locator("nav button");
+  for (let i = 0; i < 6; i++) {
+    if (i) await page.locator(".primary").click();
+    if (i) await page.locator("h1:focus").waitFor();
+    assert.equal(await stages.nth(i).getAttribute("aria-current"), "step");
+    if (i !== 5) await ready.waitFor();
+    if (i === 1) {
+      assert.equal(await highlight(), 0);
+      assert.match(await page.locator(".geotable").innerText(), /Absent/);
+      await page.getByRole("button", { name: "Final report", exact: true }).click();
+      await page.waitForFunction(() => document.querySelector("canvas")?.dataset.state === "ready");
+      assert.ok(Math.abs((await highlight()) - initial) < initial * 0.02);
+    }
+    if (i === 3) assert.ok(Math.abs((await highlight()) - initial) < initial * 0.02);
+    if (i === 4) {
+      await page.getByRole("button", { name: "A · Default R1" }).click();
+      assert.match(await page.locator(".legend").innerText(), /20,038 missing/);
+      await page.getByRole("button", { name: "B · Repaired R1" }).click();
+    }
+    if (i === 5) assert.equal(await page.locator(".results tbody tr").count(), 12);
+    await fits(page);
+    if (width === 390 || width === 1440) await accessibility(page);
+  }
+  await page.locator(".primary").click();
+  await stages.nth(2).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.locator("h1:focus").waitFor();
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Back");
+  await page.keyboard.press("Enter");
+  await page.locator("h1:focus").waitFor();
+  await ready.waitFor();
+  const region = page.getByRole("button", { name: "Europe", exact: true });
+  await region.focus();
+  await page.keyboard.press("Space");
+  assert.equal(await region.getAttribute("aria-pressed"), "true");
+  await region.click();
+  const story = page.locator(".cards button").nth(2);
+  await story.click();
+  const dlg = page.getByRole("dialog");
+  await dlg.locator(".timeline button").nth(1).click();
+  await dlg.locator("canvas[data-state=ready]").waitFor();
+  assert.match(await dlg.locator(".layers").innerText(), /303 matches on null keys/);
+  if (width <= 880) {
+    await dlg.locator(".detail:focus").waitFor();
+    await dlg.getByRole("button", { name: "Back to calls" }).click();
+    await dlg.locator(".timeline button:focus").waitFor();
+  }
+  await fits(page);
+  if (width === 390 || width === 1440) await accessibility(page);
+  await page.keyboard.press("Escape");
+  await dlg.waitFor({ state: "hidden" });
+  assert.ok(await story.evaluate((b) => document.activeElement === b));
+  assert.equal(reads(), 1);
+  await context.close();
+  console.log(width, "px · guide, keyboard, map, dialog and reflow passed");
+}
+
+async function explore() {
+  const { context, page } = await open(1280);
+  await page.locator(".trace-link").click();
+  const dialog = page.getByRole("dialog");
+  let calls = 0;
+  for (const p of data.pairs) {
+    await dialog.locator("select").selectOption(p.baseline);
+    for (const arm of ["baseline", "repaired"]) {
+      await dialog.getByRole("button", { name: new RegExp(p[arm]) }).click();
+      const run = data.runs[p[arm]];
+      const buttons = dialog.locator(".timeline button");
+      assert.equal(await buttons.count(), run.steps.length + 1);
+      for (const [index, step] of run.steps.entries()) {
+        await buttons.nth(index).click();
+        await dialog.locator("canvas[data-state=ready]").waitFor();
+        const layer = await dialog.locator(".layers").innerText();
+        assert.ok(layer.includes(`${n(step.returned)} of ${n(step.eligible)}`));
+        assert.equal(layer.includes("Scalar only"), step.continents === null);
+        assert.equal(layer.includes("Shared import"), step.source === "shared");
+        assert.ok(
+          (await dialog.locator(".map-title").innerText()).includes(
+            `${n(step.continents ? step.returned : step.eligible)} / ${n(step.eligible)}`,
+          ),
+        );
+        calls++;
+      }
+      await buttons.last().click();
+      assert.ok((await dialog.locator(".report").innerText()).includes(n(run.total)));
+      assert.match(
+        await dialog.locator(".report").innerText(),
+        run.structured_complete ? /Structured pass/ : /Incomplete report/,
+      );
+      await fits(page);
+    }
+  }
+  assert.equal(calls, data.summary.all.tools);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await page.locator(".cards button").nth(1).click();
+  assert.match(await dialog.locator(".comparison").innerText(), /\+47.45 s/);
+  await dialog.getByRole("button", { name: /Repaired · T3-B2/ }).click();
+  assert.match(await dialog.locator(".inspector").innerText(), /86,529 of 86,529/);
+  await context.close();
+  console.log(data.pairs.length, "pairs ·", calls, "tool inspections and all reports passed");
+}
+
+async function failures() {
+  for (const mode of ["delayed", "damaged"]) {
+    const { context, page, release } = await open(360, mode);
+    if (mode === "delayed") {
+      await page.getByText(/Loading local coordinates/).waitFor();
+      await page.locator(".primary").click();
+      assert.match(await page.locator(".geotable").innerText(), /Absent/);
+      release();
+    } else {
+      await page.getByText(/Map unavailable/).waitFor();
+      assert.match(await page.locator(".geotable").innerText(), /20,038/);
+      await page.getByRole("button", { name: "Retry map" }).click();
+    }
+    await page.locator("canvas[data-state=ready]").waitFor();
+    await page.setViewportSize({ width: 980, height: 820 });
+    await page.waitForFunction(() => document.querySelector("canvas").width > 400);
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = "2";
+    });
+    await fits(page);
+    assert.ok(
+      await page
+        .locator("main")
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length === 1),
+    );
+    await page.locator(".cards button").first().click();
+    await fits(page);
+    await context.close();
+  }
+  console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");
+}
+
+try {
+  for (const width of [320, 390, 768, 900, 1440]) await guide(width);
+  await explore();
+  await failures();
+  assert.deepEqual(external, []);
+  assert.deepEqual(errors, []);
+  console.log("No external requests or page errors");
+} finally {
+  await browser.close();
+}

@@ -6,6 +6,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "browser": "node browser/check.mjs",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
@@ -19,6 +20,7 @@
     "valibot": "1.6.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.11",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
@@ -27,6 +29,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "29.1.1",
+    "playwright-core": "1.66.0",
     "typescript": "7.0.2",
     "vite": "8.4.3",
     "vitest": "5.1.2"
