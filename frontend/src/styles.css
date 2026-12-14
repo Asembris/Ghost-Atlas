@@ -27,6 +27,8 @@ ol {
   padding: 0;
 }
 .shell {
+  container: page / inline-size;
+  overflow-wrap: anywhere;
   max-width: 76rem;
   margin: auto;
   padding: 0 clamp(1rem, 5vw, 4rem);
@@ -185,7 +187,7 @@ footer {
   border-top: 1px solid var(--rule);
   padding: 1rem 0 2rem;
 }
-@media (max-width: 48rem) {
+@container page (max-width: 44rem) {
   main {
     grid-template-columns: 1fr;
     gap: 1.4rem;
@@ -205,7 +207,7 @@ footer {
     font-size: 0.875rem;
   }
 }
-@media (max-width: 26rem) {
+@container page (max-width: 24rem) {
   header {
     font-size: 0.78rem;
   }

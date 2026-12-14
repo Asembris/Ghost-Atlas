@@ -225,6 +225,13 @@ async function failures() {
       document.documentElement.style.zoom = "2";
     });
     await fits(page);
+    assert.ok(
+      await page
+        .locator("main")
+        .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length === 1),
+    );
+    await page.locator(".cards button").first().click();
+    await fits(page);
     await context.close();
   }
   console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");

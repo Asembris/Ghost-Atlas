@@ -1,4 +1,5 @@
 import { useLayoutEffect, useReducer, useRef } from "react";
+import { flushSync } from "react-dom";
 import { Comparison } from "../Exhibit";
 import type { Evidence, Run } from "../evidence";
 import { delta, n, scopes, seconds } from "../format";
@@ -45,12 +46,11 @@ export function Explorer({
   const [state, send] = useReducer((s: Selection, c: Choice) => choose(data, s, c), initial);
   const { pair, task, selected, step, id, a, b } = lookup(data, state);
   function inspect(call: number | null) {
-    send({ type: "call", call });
-    if (window.matchMedia("(max-width: 55rem)").matches)
-      requestAnimationFrame(() => {
-        detail.current?.focus({ preventScroll: true });
-        detail.current?.scrollIntoView({ block: "start" });
-      });
+    flushSync(() => send({ type: "call", call }));
+    if (detail.current?.querySelector<HTMLElement>(".return")?.offsetWidth) {
+      detail.current.focus({ preventScroll: true });
+      detail.current.scrollIntoView({ block: "start" });
+    }
   }
   useLayoutEffect(() => {
     const node = dialog.current;
