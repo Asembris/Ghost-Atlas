@@ -31,7 +31,7 @@ export function Report({ run, task, data }: { run: Run; task: Scope; data: Evide
       </p>
       <p>
         {run.accepted_wrong
-          ? "Published with a substantive error."
+          ? "Publication recommended despite a substantive error."
           : run.rank_ok
             ? "Required entries and order passed."
             : "Missing ranking entries. An empty ranking fails completion."}

@@ -195,13 +195,21 @@ async function guide(width) {
   console.log(width, "px · guide, keyboard, map, dialog and reflow passed");
 }
 
-async function explore() {
-  const { context, page } = await open(1280);
+async function explore(width) {
+  const { context, page } = await open(width);
   await page.locator(".trace-link").click();
   const dialog = page.getByRole("dialog");
   let calls = 0;
   for (const p of data.pairs) {
     await dialog.locator("select").selectOption(p.baseline);
+    const a = data.runs[p.baseline];
+    const b = data.runs[p.repaired];
+    const tokens = b.tokens - a.tokens;
+    const seconds = (b.observed.latency_ms - a.observed.latency_ms) / 1000;
+    const sign = (value) => (value > 0 ? "+" : value < 0 ? "−" : "");
+    const comparison = await dialog.locator(".comparison").textContent();
+    assert.ok(comparison.includes(`${sign(tokens)}${n(Math.abs(tokens))} tokens`));
+    assert.ok(comparison.includes(`${sign(seconds)}${Math.abs(seconds).toFixed(2)} s`));
     for (const arm of ["baseline", "repaired"]) {
       await dialog.getByRole("button", { name: new RegExp(p[arm]) }).click();
       const run = data.runs[p[arm]];
@@ -214,6 +222,17 @@ async function explore() {
         assert.ok(layer.includes(`${n(step.returned)} of ${n(step.eligible)}`));
         assert.equal(layer.includes("Scalar only"), step.continents === null);
         assert.equal(layer.includes("Shared import"), step.source === "shared");
+        assert.ok(layer.includes(`${n(step.missing)} missing`));
+        assert.ok(layer.includes(step.matches_csv ? "Matches CSV" : "Differs from CSV"));
+        const visible = await dialog.locator(".layers > div").first().textContent();
+        if (step.continents) {
+          const groups = Object.entries(step.continents)
+            .map(([code, count]) => `${code} ${n(count)}`)
+            .join(" · ");
+          assert.ok(visible.includes(groups));
+        } else {
+          assert.ok(visible.includes(n(step.returned)));
+        }
         assert.ok(
           (await dialog.locator(".map-title").innerText()).includes(
             `${n(step.continents ? step.returned : step.eligible)} / ${n(step.eligible)}`,
@@ -222,7 +241,14 @@ async function explore() {
         calls++;
       }
       await buttons.last().click();
-      assert.ok((await dialog.locator(".report").innerText()).includes(n(run.total)));
+      const report = await dialog.locator(".report").textContent();
+      assert.ok(report.includes(`Total ${n(run.total)} ·`));
+      const ranking = run.ranking.map(({ label, count }) => `${label} ${n(count)}`).join(", ");
+      assert.ok(report.includes(`Submitted ranking · ${ranking || "Empty ranking"}`));
+      assert.equal(
+        report.includes("Publication recommended despite a substantive error."),
+        run.accepted_wrong,
+      );
       assert.match(
         await dialog.locator(".report").innerText(),
         run.structured_complete ? /Structured pass/ : /Incomplete report/,
@@ -237,7 +263,14 @@ async function explore() {
   await dialog.getByRole("button", { name: /Repaired · T3-B2/ }).click();
   assert.match(await dialog.locator(".inspector").innerText(), /86,529 of 86,529/);
   await context.close();
-  console.log(data.pairs.length, "pairs ·", calls, "tool inspections and all reports passed");
+  console.log(
+    width,
+    "px ·",
+    data.pairs.length,
+    "pairs ·",
+    calls,
+    "tool inspections and all reports passed",
+  );
 }
 
 async function failures() {
@@ -319,10 +352,12 @@ async function loseContext(canvas) {
 async function lifecycle() {
   const { page, context, release } = await open(1150, "pending-scene", "no-preference");
   const globe = page.locator(".colophon-globe");
-  await globe.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(160);
+  await page.locator("main canvas[data-state=ready]").waitFor();
+  await Promise.all([page.waitForRequest(/\/scene-[\w-]+\.js$/), globe.scrollIntoViewIfNeeded()]);
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForTimeout(160);
+  await page.waitForFunction(
+    () => document.querySelector(".colophon-globe").getBoundingClientRect().top > innerHeight,
+  );
   release();
   await page.locator('.colophon-globe[data-mode="live"]').waitFor();
   const draws = () => page.evaluate(() => window.draws);
@@ -454,7 +489,7 @@ try {
   await cinematic();
   await interruptions();
   for (const width of [320, 390, 768, 900, 1440]) await guide(width);
-  await explore();
+  for (const width of [375, 1280]) await explore(width);
   await failures();
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
