@@ -3,6 +3,9 @@
 *.env
 *.env.*
 .private/
+SENTRY_CAPTURE.md
+/exports/*
+!/exports/ghost-atlas.v1.json
 .config/
 .ssh/
 .aws/

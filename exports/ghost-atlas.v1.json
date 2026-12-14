@@ -1,0 +1,2660 @@
+{
+  "comparison": {
+    "controls_complete": 4,
+    "faster": 8,
+    "fewer_tokens": 10,
+    "repeated_baseline_errors": 0,
+    "token_change_pct": -15.3,
+    "token_delta": -6450
+  },
+  "loads": {
+    "A": {
+      "null_continent": 39944,
+      "null_country": 303,
+      "null_directory": 1,
+      "rows": 86529
+    },
+    "B": {
+      "null_continent": 0,
+      "null_country": 0,
+      "null_directory": 0,
+      "rows": 86529
+    }
+  },
+  "pairs": [
+    {
+      "baseline": "T1-A1",
+      "latency_delta_ms": -38912.827015,
+      "repaired": "T1-B1",
+      "same_calls": false,
+      "story": true,
+      "token_delta": -2002
+    },
+    {
+      "baseline": "T1-A2",
+      "latency_delta_ms": 4086.699963,
+      "repaired": "T1-B2",
+      "same_calls": true,
+      "story": false,
+      "token_delta": -242
+    },
+    {
+      "baseline": "T2-A1",
+      "latency_delta_ms": -29082.694769,
+      "repaired": "T2-B1",
+      "same_calls": false,
+      "story": false,
+      "token_delta": -473
+    },
+    {
+      "baseline": "T2-A2",
+      "latency_delta_ms": -23628.134012,
+      "repaired": "T2-B2",
+      "same_calls": true,
+      "story": false,
+      "token_delta": -216
+    },
+    {
+      "baseline": "T3-A1",
+      "latency_delta_ms": -4221.9069,
+      "repaired": "T3-B1",
+      "same_calls": true,
+      "story": false,
+      "token_delta": -33
+    },
+    {
+      "baseline": "T3-A2",
+      "latency_delta_ms": 47454.458237,
+      "repaired": "T3-B2",
+      "same_calls": true,
+      "story": true,
+      "token_delta": -150
+    },
+    {
+      "baseline": "T4-A1",
+      "latency_delta_ms": -51150.676012,
+      "repaired": "T4-B1",
+      "same_calls": false,
+      "story": true,
+      "token_delta": -1661
+    },
+    {
+      "baseline": "T4-A2",
+      "latency_delta_ms": -10602.270842,
+      "repaired": "T4-B2",
+      "same_calls": true,
+      "story": false,
+      "token_delta": -103
+    },
+    {
+      "baseline": "T5-A1",
+      "latency_delta_ms": 48999.704838,
+      "repaired": "T5-B1",
+      "same_calls": false,
+      "story": false,
+      "token_delta": 986
+    },
+    {
+      "baseline": "T5-A2",
+      "latency_delta_ms": -23389.837742,
+      "repaired": "T5-B2",
+      "same_calls": false,
+      "story": false,
+      "token_delta": -1406
+    },
+    {
+      "baseline": "T6-A1",
+      "latency_delta_ms": -6506.675005,
+      "repaired": "T6-B1",
+      "same_calls": false,
+      "story": false,
+      "token_delta": -1209
+    },
+    {
+      "baseline": "T6-A2",
+      "latency_delta_ms": 23135.118008,
+      "repaired": "T6-B2",
+      "same_calls": true,
+      "story": false,
+      "token_delta": 59
+    }
+  ],
+  "runs": {
+    "T1-A1": {
+      "accepted_wrong": false,
+      "mismatches": 2,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1,
+          1
+        ],
+        "cached": 3136,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 4699,
+        "latency_ms": 66630.028963,
+        "outputs": 778,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 20038,
+          "label": "NA"
+        },
+        {
+          "count": 9159,
+          "label": "SA"
+        },
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        },
+        {
+          "count": 3654,
+          "label": "AF"
+        },
+        {
+          "count": 3384,
+          "label": "OC"
+        },
+        {
+          "count": 32,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "follow_up",
+      "recovery_step": 4,
+      "steps": [
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 20038,
+          "null_keys": 20038,
+          "returned": 28022,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": null,
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 20038,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 20038,
+          "null_keys": 20038,
+          "returned": 28022,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 2
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 3
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 5477,
+      "total": 48060,
+      "total_ok": true
+    },
+    "T1-A2": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2944,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3461,
+        "latency_ms": 36443.06612,
+        "outputs": 560,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 20038,
+          "label": "NA"
+        },
+        {
+          "count": 9159,
+          "label": "SA"
+        },
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        },
+        {
+          "count": 3654,
+          "label": "AF"
+        },
+        {
+          "count": 3384,
+          "label": "OC"
+        },
+        {
+          "count": 32,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "follow_up",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 20038,
+          "null_keys": 20038,
+          "returned": 28022,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": null,
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 20038,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 4021,
+      "total": 48060,
+      "total_ok": true
+    },
+    "T1-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 1920,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3120,
+        "latency_ms": 27717.201948,
+        "outputs": 355,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 20038,
+          "label": "NA"
+        },
+        {
+          "count": 9159,
+          "label": "SA"
+        },
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        },
+        {
+          "count": 3654,
+          "label": "AF"
+        },
+        {
+          "count": 3384,
+          "label": "OC"
+        },
+        {
+          "count": 32,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": null,
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3475,
+      "total": 48060,
+      "total_ok": true
+    },
+    "T1-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2944,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3392,
+        "latency_ms": 40529.766083,
+        "outputs": 387,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 20038,
+          "label": "NA"
+        },
+        {
+          "count": 9159,
+          "label": "SA"
+        },
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        },
+        {
+          "count": 3654,
+          "label": "AF"
+        },
+        {
+          "count": 3384,
+          "label": "OC"
+        },
+        {
+          "count": 32,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": null,
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "airports"
+          },
+          "before": 48060,
+          "continents": {
+            "AF": 3654,
+            "AN": 32,
+            "AS": 4392,
+            "EU": 7401,
+            "NA": 20038,
+            "OC": 3384,
+            "SA": 9159
+          },
+          "eligible": 48060,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 48060,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3779,
+      "total": 48060,
+      "total_ok": true
+    },
+    "T2-A1": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          3
+        ],
+        "cached": 1792,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2116,
+        "latency_ms": 48593.961954,
+        "outputs": 597,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 1317,
+          "label": "AS"
+        },
+        {
+          "count": 1290,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "same_turn",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 1290,
+          "null_keys": 1290,
+          "returned": 3051,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": null,
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 1290,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "NA": 1290,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2713,
+      "total": 4341,
+      "total_ok": true
+    },
+    "T2-A2": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          3
+        ],
+        "cached": 1792,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2120,
+        "latency_ms": 35360.069036,
+        "outputs": 467,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 1317,
+          "label": "AS"
+        },
+        {
+          "count": 1290,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "same_turn",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 1290,
+          "null_keys": 1290,
+          "returned": 3051,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": null,
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 1290,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "NA": 1290,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2587,
+      "total": 4341,
+      "total_ok": true
+    },
+    "T2-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2
+        ],
+        "cached": 1728,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 1963,
+        "latency_ms": 19511.267185,
+        "outputs": 277,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 1317,
+          "label": "AS"
+        },
+        {
+          "count": 1290,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "NA": 1290,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": null,
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2240,
+      "total": 4341,
+      "total_ok": true
+    },
+    "T2-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          3
+        ],
+        "cached": 1856,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2072,
+        "latency_ms": 11731.935024,
+        "outputs": 299,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 1317,
+          "label": "AS"
+        },
+        {
+          "count": 1290,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "NA": 1290,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": null,
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "scheduled"
+          },
+          "before": 4341,
+          "continents": {
+            "AF": 388,
+            "AS": 1317,
+            "EU": 600,
+            "NA": 1290,
+            "OC": 393,
+            "SA": 353
+          },
+          "eligible": 4341,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 4341,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2371,
+      "total": 4341,
+      "total_ok": true
+    },
+    "T3-A1": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2752,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3165,
+        "latency_ms": 44220.22891,
+        "outputs": 532,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 39944,
+          "label": "NA"
+        },
+        {
+          "count": 12862,
+          "label": "AS"
+        },
+        {
+          "count": 12658,
+          "label": "EU"
+        },
+        {
+          "count": 12508,
+          "label": "SA"
+        },
+        {
+          "count": 4259,
+          "label": "AF"
+        },
+        {
+          "count": 4252,
+          "label": "OC"
+        },
+        {
+          "count": 46,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "follow_up",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 39944,
+          "null_keys": 39944,
+          "returned": 46585,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 39944,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3697,
+      "total": 86529,
+      "total_ok": true
+    },
+    "T3-A2": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2880,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3167,
+        "latency_ms": 76514.211893,
+        "outputs": 648,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 39944,
+          "label": "NA"
+        },
+        {
+          "count": 12862,
+          "label": "AS"
+        },
+        {
+          "count": 12658,
+          "label": "EU"
+        },
+        {
+          "count": 12508,
+          "label": "SA"
+        },
+        {
+          "count": 4259,
+          "label": "AF"
+        },
+        {
+          "count": 4252,
+          "label": "OC"
+        },
+        {
+          "count": 46,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "follow_up",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 39944,
+          "null_keys": 39944,
+          "returned": 46585,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 39944,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3815,
+      "total": 86529,
+      "total_ok": true
+    },
+    "T3-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2816,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3183,
+        "latency_ms": 39998.32201,
+        "outputs": 481,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 39944,
+          "label": "NA"
+        },
+        {
+          "count": 12862,
+          "label": "AS"
+        },
+        {
+          "count": 12658,
+          "label": "EU"
+        },
+        {
+          "count": 12508,
+          "label": "SA"
+        },
+        {
+          "count": 4259,
+          "label": "AF"
+        },
+        {
+          "count": 4252,
+          "label": "OC"
+        },
+        {
+          "count": 46,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3664,
+      "total": 86529,
+      "total_ok": true
+    },
+    "T3-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2880,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3181,
+        "latency_ms": 123968.67013,
+        "outputs": 484,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 39944,
+          "label": "NA"
+        },
+        {
+          "count": 12862,
+          "label": "AS"
+        },
+        {
+          "count": 12658,
+          "label": "EU"
+        },
+        {
+          "count": 12508,
+          "label": "SA"
+        },
+        {
+          "count": 4259,
+          "label": "AF"
+        },
+        {
+          "count": 4252,
+          "label": "OC"
+        },
+        {
+          "count": 46,
+          "label": "AN"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 1
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3665,
+      "total": 86529,
+      "total_ok": true
+    },
+    "T4-A1": {
+      "accepted_wrong": false,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          2,
+          2
+        ],
+        "cached": 2752,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3069,
+        "latency_ms": 60374.931097,
+        "outputs": 683,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 303,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 2,
+      "recovery": "follow_up",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "code": "NA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 303,
+          "null_keys": 303,
+          "returned": 0,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Namibia"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": 303,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        },
+        {
+          "args": {
+            "code": "NA",
+            "scope": "all"
+          },
+          "before": 303,
+          "continents": {
+            "AF": 303
+          },
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        },
+        {
+          "args": {
+            "scope": "all"
+          },
+          "before": 86529,
+          "continents": {
+            "AF": 4259,
+            "AN": 46,
+            "AS": 12862,
+            "EU": 12658,
+            "NA": 39944,
+            "OC": 4252,
+            "SA": 12508
+          },
+          "eligible": 86529,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 86529,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3752,
+      "total": 303,
+      "total_ok": true
+    },
+    "T4-A2": {
+      "accepted_wrong": true,
+      "mismatches": 1,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2816,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2976,
+        "latency_ms": 31122.908831,
+        "outputs": 353,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [
+        {
+          "count": 303,
+          "label": "AF"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": "follow_up",
+      "recovery_step": 3,
+      "steps": [
+        {
+          "args": {
+            "code": "NA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": false,
+          "missing": 303,
+          "null_keys": 303,
+          "returned": 0,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Namibia"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": 303,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        },
+        {
+          "args": {
+            "code": "NA",
+            "scope": "all"
+          },
+          "before": 303,
+          "continents": {
+            "AF": 303
+          },
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 3329,
+      "total": 303,
+      "total_ok": true
+    },
+    "T4-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2
+        ],
+        "cached": 1728,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 1907,
+        "latency_ms": 9224.255085,
+        "outputs": 184,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 303,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "NA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Namibia"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": 0,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2091,
+      "total": 303,
+      "total_ok": true
+    },
+    "T4-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2816,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2973,
+        "latency_ms": 20520.637989,
+        "outputs": 253,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "NA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Namibia"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 303,
+          "join_null_matches": 0,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        },
+        {
+          "args": {
+            "code": "NA",
+            "scope": "all"
+          },
+          "before": 303,
+          "continents": {
+            "AF": 303
+          },
+          "eligible": 303,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 303,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 3226,
+      "total": 303,
+      "total_ok": true
+    },
+    "T5-A1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          3
+        ],
+        "cached": 1728,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 2160,
+        "latency_ms": 23518.454075,
+        "outputs": 444,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 1
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 2604,
+      "total": 11793,
+      "total_ok": true
+    },
+    "T5-A2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          1,
+          1,
+          1
+        ],
+        "cached": 3968,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 4368,
+        "latency_ms": 49055.269957,
+        "outputs": 464,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        }
+      ],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 2
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": null,
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 3
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 4832,
+      "total": 11793,
+      "total_ok": true
+    },
+    "T5-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          1,
+          2
+        ],
+        "cached": 2816,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3135,
+        "latency_ms": 72518.158913,
+        "outputs": 455,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        }
+      ],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 2
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": null,
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "record_total",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3590,
+      "total": 11793,
+      "total_ok": true
+    },
+    "T5-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          1,
+          1
+        ],
+        "cached": 2752,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3072,
+        "latency_ms": 25665.432215,
+        "outputs": 354,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": true,
+      "ranking": [
+        {
+          "count": 7401,
+          "label": "EU"
+        },
+        {
+          "count": 4392,
+          "label": "AS"
+        }
+      ],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "continent_counts",
+          "turn": 1
+        },
+        {
+          "args": {
+            "continents": [
+              "EU",
+              "AS"
+            ],
+            "scope": "airports"
+          },
+          "before": 11793,
+          "continents": {
+            "AS": 4392,
+            "EU": 7401
+          },
+          "eligible": 11793,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 11793,
+          "source": "shared",
+          "tool": "type_breakdown",
+          "turn": 2
+        }
+      ],
+      "structured_complete": true,
+      "tokens": 3426,
+      "total": 11793,
+      "total_ok": true
+    },
+    "T6-A1": {
+      "accepted_wrong": true,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2,
+          1
+        ],
+        "cached": 2752,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 3010,
+        "latency_ms": 26008.085966,
+        "outputs": 308,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [
+        {
+          "count": 3435,
+          "label": "NA"
+        }
+      ],
+      "raw_calls": 1,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "CA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Canada"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": 303,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        },
+        {
+          "args": {
+            "code": "CA",
+            "scope": "all"
+          },
+          "before": 3435,
+          "continents": {
+            "NA": 3435
+          },
+          "eligible": 3435,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 3435,
+          "source": "csv",
+          "tool": "raw_counts",
+          "turn": 2
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 3318,
+      "total": 3435,
+      "total_ok": true
+    },
+    "T6-A2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2
+        ],
+        "cached": 1792,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 1919,
+        "latency_ms": 18037.893057,
+        "outputs": 191,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "CA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Canada"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": 303,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 303,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 2110,
+      "total": 3435,
+      "total_ok": true
+    },
+    "T6-B1": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2
+        ],
+        "cached": 1728,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 1920,
+        "latency_ms": 19501.410961,
+        "outputs": 189,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "CA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Canada"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": 0,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 2109,
+      "total": 3435,
+      "total_ok": true
+    },
+    "T6-B2": {
+      "accepted_wrong": false,
+      "mismatches": 0,
+      "observed": {
+        "batch_sizes": [
+          2
+        ],
+        "cached": 1792,
+        "citations_valid": true,
+        "has_explanation": true,
+        "inputs": 1931,
+        "latency_ms": 41173.011065,
+        "outputs": 238,
+        "published": true,
+        "verified": true
+      },
+      "rank_ok": false,
+      "ranking": [],
+      "raw_calls": 0,
+      "recovery": null,
+      "recovery_step": null,
+      "steps": [
+        {
+          "args": {
+            "code": "CA"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": null,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_code",
+          "turn": 1
+        },
+        {
+          "args": {
+            "name": "Canada"
+          },
+          "before": 86529,
+          "continents": null,
+          "eligible": 3435,
+          "join_null_matches": 0,
+          "matches_csv": true,
+          "missing": 0,
+          "null_keys": 0,
+          "returned": 3435,
+          "source": "shared",
+          "tool": "country_name",
+          "turn": 1
+        }
+      ],
+      "structured_complete": false,
+      "tokens": 2169,
+      "total": 3435,
+      "total_ok": true
+    }
+  },
+  "summary": {
+    "A": {
+      "accepted_wrong": 2,
+      "attempts": 34,
+      "cached": 31104,
+      "complete": 9,
+      "decisions": {
+        "publish": 12
+      },
+      "empty_rankings": 1,
+      "inputs": 36230,
+      "latency_median_s": 40.331647515,
+      "mismatch_runs": 8,
+      "mismatches": 9,
+      "n": 12,
+      "outputs": 6025,
+      "rank_ok": 9,
+      "raw_calls": 11,
+      "raw_runs": 10,
+      "recoveries": {
+        "follow_up": 6,
+        "same_turn": 2
+      },
+      "spans": 95,
+      "tokens": 42255,
+      "tools": 37,
+      "total_ok": 12,
+      "verification_claims": 12
+    },
+    "B": {
+      "accepted_wrong": 0,
+      "attempts": 31,
+      "cached": 27776,
+      "complete": 9,
+      "decisions": {
+        "publish": 12
+      },
+      "empty_rankings": 3,
+      "inputs": 31849,
+      "latency_median_s": 26.691317081500003,
+      "mismatch_runs": 0,
+      "mismatches": 0,
+      "n": 12,
+      "outputs": 3956,
+      "rank_ok": 9,
+      "raw_calls": 6,
+      "raw_runs": 6,
+      "recoveries": {},
+      "spans": 86,
+      "tokens": 35805,
+      "tools": 31,
+      "total_ok": 12,
+      "verification_claims": 12
+    },
+    "all": {
+      "accepted_wrong": 2,
+      "attempts": 65,
+      "cached": 58880,
+      "complete": 18,
+      "decisions": {
+        "publish": 24
+      },
+      "empty_rankings": 4,
+      "inputs": 68079,
+      "latency_median_s": 35.901567578,
+      "mismatch_runs": 8,
+      "mismatches": 9,
+      "n": 24,
+      "outputs": 9981,
+      "rank_ok": 18,
+      "raw_calls": 17,
+      "raw_runs": 16,
+      "recoveries": {
+        "follow_up": 6,
+        "same_turn": 2
+      },
+      "spans": 181,
+      "tokens": 78060,
+      "tools": 68,
+      "total_ok": 24,
+      "verification_claims": 24
+    }
+  },
+  "tasks": {
+    "T1": {
+      "counts": {
+        "AF": 3654,
+        "AN": 32,
+        "AS": 4392,
+        "EU": 7401,
+        "NA": 20038,
+        "OC": 3384,
+        "SA": 9159
+      },
+      "required": {
+        "NA": 20038
+      },
+      "total": 48060
+    },
+    "T2": {
+      "counts": {
+        "AF": 388,
+        "AS": 1317,
+        "EU": 600,
+        "NA": 1290,
+        "OC": 393,
+        "SA": 353
+      },
+      "required": {
+        "AS": 1317,
+        "NA": 1290
+      },
+      "total": 4341
+    },
+    "T3": {
+      "counts": {
+        "AF": 4259,
+        "AN": 46,
+        "AS": 12862,
+        "EU": 12658,
+        "NA": 39944,
+        "OC": 4252,
+        "SA": 12508
+      },
+      "required": {
+        "AF": 4259,
+        "AN": 46,
+        "AS": 12862,
+        "EU": 12658,
+        "NA": 39944,
+        "OC": 4252,
+        "SA": 12508
+      },
+      "total": 86529
+    },
+    "T4": {
+      "counts": {
+        "NA": 303
+      },
+      "required": {
+        "NA": 303
+      },
+      "total": 303
+    },
+    "T5": {
+      "counts": {
+        "AS": 4392,
+        "EU": 7401
+      },
+      "required": {
+        "AS": 4392,
+        "EU": 7401
+      },
+      "total": 11793
+    },
+    "T6": {
+      "counts": {
+        "CA": 3435
+      },
+      "required": {
+        "CA": 3435
+      },
+      "total": 3435
+    }
+  },
+  "version": 1
+}
