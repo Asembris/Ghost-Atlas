@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useReducer, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { scene } from "./Exhibit";
 import { Explorer } from "./explorer/Explorer";
@@ -148,12 +148,18 @@ function Mark() {
 export function App({ investigation }: { investigation: Investigation | null }) {
   const [opening, setOpening] = useState(() => investigation !== null && shouldOpen());
   const [replayable] = useState(supportsOpening);
-  const end = useCallback(() => {
+  // Keyboard users continue from the headline. Otherwise focus starts where a fresh load would.
+  // Focus only after React has committed the page without `inert`.
+  const resume = useRef(false);
+  const end = useCallback((keyboard: boolean) => {
+    resume.current = keyboard;
     setOpening(false);
-    requestAnimationFrame(() =>
-      document.getElementById("headline")?.focus({ preventScroll: true }),
-    );
   }, []);
+  useEffect(() => {
+    if (opening || !resume.current) return;
+    resume.current = false;
+    document.getElementById("headline")?.focus({ preventScroll: true });
+  }, [opening]);
   const t1 = investigation?.opening;
   return (
     <>
