@@ -1,6 +1,6 @@
-# Sentry capture plan
+# Sentry capture guide
 
-Planning only. Use the ignored `.private/SENTRY_CAPTURE.md` beside this guide for direct agent and external trace links and the exact root, load, requesting chat, tool, final chat and check span IDs. Regenerate it with the private audit in [REPRODUCE.md](../REPRODUCE.md). C numbers identify chat spans. R numbers identify executed tool spans within a run. Keep internal IDs out of captions and filenames.
+See the [M6 capture inventory](CAPTURES.md) for the selected frames and caveats. This guide describes the wider shot list, including supporting checks that were verified separately. Use the ignored `.private/SENTRY_CAPTURE.md` beside this guide for direct agent and external trace links and the exact root, load, requesting chat, tool, final chat and check span IDs. Regenerate it with the private audit in [REPRODUCE.md](../REPRODUCE.md). C numbers identify chat spans. R numbers identify executed tool spans within a run. Keep internal IDs out of captions and filenames.
 
 ## Shot list in demo order
 
@@ -22,4 +22,4 @@ Planning only. Use the ignored `.private/SENTRY_CAPTURE.md` beside this guide fo
 1. Work in an authorized Sentry session. Verify the run, parent and span against the private index. If retention has expired, mark live capture unavailable. Never recreate the interface or present offline replay as a screenshot.
 2. Capture only the relevant pane. Hide navigation, address bar, account details, organization and project names, environment, timestamps, machine details, trace, span, conversation, request, response and load identifiers, and unrelated messages. Check visible arguments against the allowlisted exhibit. Keep raw captures local.
 3. Preserve original order, units and scope. Label any juxtaposed frames by public run and step. Distinguish annotations from Sentry fields. Show shared provenance only after verifying identifiers privately. Never display a token price estimate.
-4. Before any future release, flatten redactions, strip metadata and inspect pixels, OCR text, filenames and links independently. No screenshot is included in this milestone.
+4. Before any future release, flatten redactions, strip metadata and inspect pixels, OCR text, filenames and links independently. Keep originals, working files, reviewed copies and private trace references outside version control.

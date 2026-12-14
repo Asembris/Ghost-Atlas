@@ -4,7 +4,7 @@ import { extname, join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { files, headersFor } from "./output.mjs";
 
-const production = "https://ghost-atlas-liart.vercel.app";
+export const production = "https://ghost-atlas-liart.vercel.app";
 export const mime = {
   ".html": "text/html",
   ".js": "text/javascript",

@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium } from "playwright-core";
 import { headersFor } from "../scripts/output.mjs";
+import { production } from "../scripts/smoke.mjs";
 
 const data = JSON.parse(readFileSync("../exports/ghost-atlas.v1.json", "utf8"));
-const origin = "http://127.0.0.1:4319";
+const live = process.argv.includes("--production");
+const origin = live ? production : "http://127.0.0.1:4319";
 const browser = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : "chrome",
   headless: true,
@@ -14,7 +16,7 @@ const errors = [];
 const external = [];
 const n = new Intl.NumberFormat("en-US").format;
 
-// Only the built files may resolve, even on a machine with network access.
+// CI stays offline. The opt-in production audit allows only the public site and its assets.
 async function open(width, mode = "normal", motion = "reduce") {
   const context = await browser.newContext({
     viewport: { width, height: 850 },
@@ -28,13 +30,17 @@ async function open(width, mode = "normal", motion = "reduce") {
   });
   let reads = 0;
   await context.route("**/*", async (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin) {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin || request.method() !== "GET" || url.search) {
       external.push(url.host);
       return route.abort();
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
-    if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
+    if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) {
+      external.push(path);
+      return route.abort();
+    }
     if (/\/scene-[\w-]+\.js$/.test(path)) {
       chunks.push(path);
       if (mode === "missing-scene") return route.abort();
@@ -45,11 +51,12 @@ async function open(width, mode = "normal", motion = "reduce") {
       if (reads === 1 && mode === "delayed") await gate;
       if (reads === 1 && mode === "damaged") return route.fulfill({ body: "invalid" });
     }
+    if (live) return route.continue();
     return route.fulfill({ path: `dist${path}`, headers: headersFor(path) });
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
-  page.setDefaultTimeout(6000);
+  page.setDefaultTimeout(live ? 15000 : 6000);
   if (mode === "uninterrupted")
     await page.addInitScript(() => {
       window.beats = [];
