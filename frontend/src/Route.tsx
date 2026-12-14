@@ -151,11 +151,7 @@ export function Route({
 
   return (
     <nav aria-label="Investigation steps" className="route" data-flying={flying}>
-      <svg
-        className="route-line"
-        aria-hidden="true"
-        viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}
-      >
+      <svg className="route-line" aria-hidden="true" viewBox={`0 0 ${size.w || 1} ${size.h || 1}`}>
         <path className="leg" d={trace(route, route.length)} />
         <path className="flown" ref={flown} />
         {nodes.map((p, i) => (

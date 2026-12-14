@@ -110,22 +110,55 @@ header {
 .masthead-meta {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  flex-wrap: wrap;
-  justify-content: end;
+  gap: 0.65rem;
+  padding: 0.45rem 0.8rem 0.45rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: rgb(14 19 27 / 0.55);
+  white-space: nowrap;
 }
 .status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55em;
+  color: var(--paper);
 }
-.status::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
+.offline {
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--rule-strong);
+}
+/* A slow radar sweep: the replay is listening to archived evidence, not a live agent. */
+.beacon {
+  position: relative;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
   border-radius: 50%;
-  border: 1.5px solid var(--sodium);
-  box-shadow: 0 0 0.6rem rgb(255 181 71 / 0.5);
+  border: 1px solid rgb(255 181 71 / 0.55);
+  background: conic-gradient(from 0deg, rgb(255 181 71 / 0.55), transparent 28%, transparent);
+  animation: sweep 4s linear infinite;
+}
+.beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0.33rem;
+  border-radius: 50%;
+  background: var(--sodium);
+  box-shadow: 0 0 0.5rem var(--sodium);
+}
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.dek {
+  margin: 0 auto 0 1.4rem;
+  padding-left: 1.4rem;
+  border-left: 1px solid var(--rule);
+  font: 400 1.05rem / 1 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.dek i {
+  color: var(--paper);
 }
 
 /* Chapter rail · a flight route between six plates (see Route.tsx) */
@@ -444,7 +477,8 @@ footer {
   td {
     font-size: 0.86rem;
   }
-  .masthead-meta .status {
+  .dek,
+  .offline {
     display: none;
   }
 }
@@ -482,7 +516,19 @@ footer {
   .stop .halo {
     transition: none;
   }
-  .route .stop .halo {
+  .route .stop .halo,
+  .beacon {
     animation: none;
+  }
+}
+@container page (max-width: 62rem) {
+  .dek {
+    display: none;
+  }
+}
+@container page (max-width: 24rem) {
+  .masthead-meta {
+    gap: 0.45rem;
+    padding: 0.35rem 0.6rem 0.35rem 0.4rem;
   }
 }

@@ -169,8 +169,15 @@ export function App({ investigation }: { investigation: Investigation | null }) 
               Ghost <i>Atlas</i>
             </span>
           </strong>
+          <p className="dek" aria-hidden="true">
+            The case of the <i>missing continent</i>
+          </p>
           <div className="masthead-meta">
+            <span className="beacon" aria-hidden="true" />
             <span className="status">Recorded replay</span>
+            <span className="offline" aria-hidden="true">
+              Offline evidence
+            </span>
           </div>
         </header>
         {investigation ? (
