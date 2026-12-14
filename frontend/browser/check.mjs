@@ -253,7 +253,13 @@ async function failures() {
 
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
-  for (const width of [390, 1440]) {
+  const probe = await open(1280, "normal");
+  const webgl = await probe.page.evaluate(() =>
+    Boolean(document.createElement("canvas").getContext("webgl2")),
+  );
+  await probe.context.close();
+  if (!webgl) console.log("WebGL 2 unavailable here · verifying the fallback path only");
+  for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
     const intro = page.locator(".opening");
     await intro.waitFor();
@@ -301,7 +307,11 @@ async function cinematic() {
   await page.locator("h1:focus").waitFor();
   assert.deepEqual(chunks, []);
   await context.close();
-  console.log("Opening skip, focus return, lazy chunk, replay and WebGL fallback passed");
+  console.log(
+    webgl
+      ? "Opening skip, focus return, lazy chunk, replay and WebGL fallback passed"
+      : "WebGL fallback passed · opening not exercised",
+  );
 }
 
 try {
