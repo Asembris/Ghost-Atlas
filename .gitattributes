@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# The registration and audit hashes cover the exact original bytes.
+data/** -text
+evidence/** -text
