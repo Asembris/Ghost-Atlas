@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useReducedMotion } from "./motion";
 
 // The chapter rail as a flight route. Each plate is a stop; legs arc between them and a
 // small aircraft flies the curve to the current plate, inking the flown route behind it.
@@ -8,10 +9,6 @@ type Point = { x: number; y: number };
 type Leg = { a: Point; c: Point; b: Point };
 const NODE_Y = 20;
 
-const still = () =>
-  typeof window === "undefined" ||
-  !window.matchMedia ||
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function legs(nodes: Point[]): Leg[] {
@@ -84,6 +81,7 @@ export function Route({
   const [reached, setReached] = useState(current);
   const position = useRef(current);
   const frame = useRef(0);
+  const still = useReducedMotion();
 
   useLayoutEffect(() => {
     const ol = list.current;
@@ -114,10 +112,10 @@ export function Route({
     const route = geometry.current;
     if (!route.length) return;
     const from = position.current;
-    if (from === current) return;
     cancelAnimationFrame(frame.current);
-    if (still()) {
+    if (from === current || still) {
       position.current = current;
+      setFlying(false);
       setReached(current);
       flown.current?.setAttribute("d", trace(route, current));
       return;
@@ -126,12 +124,12 @@ export function Route({
     const begin = performance.now();
     setFlying(true);
     const step = (now: number) => {
-      const k = Math.min(1, (now - begin) / duration);
+      const k = Math.max(0, Math.min(1, (now - begin) / duration));
       const s = from + (current - from) * ease(k);
       position.current = s;
       setReached(current > from ? Math.floor(s + 1e-6) : Math.ceil(s - 1e-6));
-      flown.current?.setAttribute("d", trace(route, s));
-      const at = locate(route, s);
+      flown.current?.setAttribute("d", trace(geometry.current, s));
+      const at = locate(geometry.current, s);
       if (at && plane.current) {
         const turn = current < from ? at.angle + 180 : at.angle;
         plane.current.setAttribute(
@@ -147,7 +145,7 @@ export function Route({
     };
     frame.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame.current);
-  }, [current]);
+  }, [current, still]);
 
   return (
     <nav aria-label="Investigation steps" className="route" data-flying={flying}>

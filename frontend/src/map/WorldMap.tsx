@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { Evidence } from "../evidence";
 import { n, scopes } from "../format";
+import { useReducedMotion } from "../motion";
 import {
   type Cluster,
   type Counts,
@@ -13,10 +14,6 @@ import {
 } from "./geometry";
 import { getLayer } from "./layer";
 
-const still = () =>
-  typeof window === "undefined" ||
-  !window.matchMedia ||
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const radius = (count: number) => Math.min(3.4, 0.85 + Math.log2(count) * 0.42);
 
@@ -130,6 +127,7 @@ function Plot({
   const ref = useRef<HTMLCanvasElement>(null);
   const layers = useRef<Layers>({ points: [], ghosts: [] });
   const settled = useRef(false);
+  const still = useReducedMotion();
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, retry] = useState(0);
   useEffect(() => {
@@ -165,12 +163,17 @@ function Plot({
             setStatus("failed");
           }
         };
-        observer = new ResizeObserver(() => {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(() => draw());
-        });
-        observer.observe(canvas);
-        if (settled.current || still()) {
+        // An observer always sends an initial notification. It must not
+        // cancel the first paint loop. That loop already reads the live width.
+        if (typeof ResizeObserver !== "undefined") {
+          observer = new ResizeObserver(() => {
+            if (!active || !settled.current || width === canvas.clientWidth) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => draw());
+          });
+          observer.observe(canvas);
+        }
+        if (settled.current || still || focus !== null) {
           settled.current = true;
           draw();
           return;
@@ -178,7 +181,7 @@ function Plot({
         // One illustrative transition per layer. It carries no timing information.
         const begin = performance.now();
         const step = (now: number) => {
-          const t = Math.min(1, (now - begin) / 1100);
+          const t = Math.max(0, Math.min(1, (now - begin) / 1100));
           draw(t);
           if (t < 1 && active) frame = requestAnimationFrame(step);
           else settled.current = true;
@@ -194,7 +197,7 @@ function Plot({
       observer?.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [data, scope, shown, focus, attempt, reference]);
+  }, [data, scope, shown, focus, attempt, reference, still]);
   return (
     <div className="plot">
       <canvas

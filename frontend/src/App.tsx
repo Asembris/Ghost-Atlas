@@ -112,6 +112,7 @@ function Walkthrough({ data }: { data: Investigation }) {
       <Stories data={data.evidence} open={open} />
       {stage === "Results" && <Results data={data.evidence} open={open} />}
       {selection && <Explorer initial={selection} data={data.evidence} close={() => open(null)} />}
+      <Colophon data={data} onReturn={() => go({ type: "jump", stage: "Answer" })} />
     </>
   );
 }
@@ -192,7 +193,6 @@ export function App({ investigation }: { investigation: Investigation | null }) 
             </section>
           </main>
         )}
-        <Colophon data={investigation} />
       </div>
     </>
   );

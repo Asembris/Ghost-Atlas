@@ -34,7 +34,11 @@ async function open(width, mode = "normal", motion = "reduce") {
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
-    if (/\/scene-[\w-]+\.js$/.test(path)) chunks.push(path);
+    if (/\/scene-[\w-]+\.js$/.test(path)) {
+      chunks.push(path);
+      if (mode === "missing-scene") return route.abort();
+      if (mode === "pending-scene") await gate;
+    }
     if (path.endsWith(".bin")) {
       reads++;
       if (reads === 1 && mode === "delayed") await gate;
@@ -45,6 +49,25 @@ async function open(width, mode = "normal", motion = "reduce") {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
+  if (mode === "uninterrupted")
+    await page.addInitScript(() => {
+      window.beats = [];
+      new MutationObserver(() => {
+        const beat = document.querySelector(".opening")?.dataset.beat;
+        if (beat && beat !== "loading" && beat !== window.beats.at(-1)) window.beats.push(beat);
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-beat"] });
+    });
+  if (mode === "pending-scene")
+    await page.addInitScript(() => {
+      sessionStorage.setItem("ghost-atlas:opening", "1");
+      window.draws = 0;
+      const proto = WebGL2RenderingContext.prototype;
+      const draw = proto.drawArrays;
+      proto.drawArrays = function (...args) {
+        window.draws++;
+        return draw.apply(this, args);
+      };
+    });
   if (mode === "no-webgl")
     await page.addInitScript(() => {
       const get = HTMLCanvasElement.prototype.getContext;
@@ -166,10 +189,13 @@ async function guide(width) {
   await dlg.waitFor({ state: "hidden" });
   assert.ok(await story.evaluate((b) => document.activeElement === b));
   // The colophon globe reuses the cached layer and paints statically without motion.
+  await stages.last().click();
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.locator(".colophon-globe[data-mode=still]").waitFor();
   await page.getByRole("button", { name: /Back to the question/ }).click();
   await page.locator("h1:focus").waitFor();
+  assert.equal(await stages.first().getAttribute("aria-current"), "step");
+  assert.match(await page.locator("h1").innerText(), /20,038/);
   await fits(page);
   assert.equal(reads(), 1);
   assert.deepEqual(chunks, []);
@@ -177,13 +203,21 @@ async function guide(width) {
   console.log(width, "px · guide, keyboard, map, dialog and reflow passed");
 }
 
-async function explore() {
-  const { context, page } = await open(1280);
+async function explore(width) {
+  const { context, page } = await open(width);
   await page.locator(".trace-link").click();
   const dialog = page.getByRole("dialog");
   let calls = 0;
   for (const p of data.pairs) {
     await dialog.locator("select").selectOption(p.baseline);
+    const a = data.runs[p.baseline];
+    const b = data.runs[p.repaired];
+    const tokens = b.tokens - a.tokens;
+    const seconds = (b.observed.latency_ms - a.observed.latency_ms) / 1000;
+    const sign = (value) => (value > 0 ? "+" : value < 0 ? "−" : "");
+    const comparison = await dialog.locator(".comparison").textContent();
+    assert.ok(comparison.includes(`${sign(tokens)}${n(Math.abs(tokens))} tokens`));
+    assert.ok(comparison.includes(`${sign(seconds)}${Math.abs(seconds).toFixed(2)} s`));
     for (const arm of ["baseline", "repaired"]) {
       await dialog.getByRole("button", { name: new RegExp(p[arm]) }).click();
       const run = data.runs[p[arm]];
@@ -196,6 +230,17 @@ async function explore() {
         assert.ok(layer.includes(`${n(step.returned)} of ${n(step.eligible)}`));
         assert.equal(layer.includes("Scalar only"), step.continents === null);
         assert.equal(layer.includes("Shared import"), step.source === "shared");
+        assert.ok(layer.includes(`${n(step.missing)} missing`));
+        assert.ok(layer.includes(step.matches_csv ? "Matches CSV" : "Differs from CSV"));
+        const visible = await dialog.locator(".layers > div").first().textContent();
+        if (step.continents) {
+          const groups = Object.entries(step.continents)
+            .map(([code, count]) => `${code} ${n(count)}`)
+            .join(" · ");
+          assert.ok(visible.includes(groups));
+        } else {
+          assert.ok(visible.includes(n(step.returned)));
+        }
         assert.ok(
           (await dialog.locator(".map-title").innerText()).includes(
             `${n(step.continents ? step.returned : step.eligible)} / ${n(step.eligible)}`,
@@ -204,7 +249,14 @@ async function explore() {
         calls++;
       }
       await buttons.last().click();
-      assert.ok((await dialog.locator(".report").innerText()).includes(n(run.total)));
+      const report = await dialog.locator(".report").textContent();
+      assert.ok(report.includes(`Total ${n(run.total)} ·`));
+      const ranking = run.ranking.map(({ label, count }) => `${label} ${n(count)}`).join(", ");
+      assert.ok(report.includes(`Submitted ranking · ${ranking || "Empty ranking"}`));
+      assert.equal(
+        report.includes("Publication recommended despite a substantive error."),
+        run.accepted_wrong,
+      );
       assert.match(
         await dialog.locator(".report").innerText(),
         run.structured_complete ? /Structured pass/ : /Incomplete report/,
@@ -219,7 +271,14 @@ async function explore() {
   await dialog.getByRole("button", { name: /Repaired · T3-B2/ }).click();
   assert.match(await dialog.locator(".inspector").innerText(), /86,529 of 86,529/);
   await context.close();
-  console.log(data.pairs.length, "pairs ·", calls, "tool inspections and all reports passed");
+  console.log(
+    width,
+    "px ·",
+    data.pairs.length,
+    "pairs ·",
+    calls,
+    "tool inspections and all reports passed",
+  );
 }
 
 async function failures() {
@@ -254,6 +313,120 @@ async function failures() {
   console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");
 }
 
+async function interruptions() {
+  const { context, page } = await open(1280, "no-webgl", "no-preference");
+  await page.evaluate(() => {
+    window.paints = 0;
+    const original = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas.closest("main")) window.paints++;
+      return original.apply(this, args);
+    };
+  });
+  const stops = page.locator("nav button");
+  await stops.nth(1).click();
+  await page.waitForFunction(() => window.paints > 3);
+  await stops.nth(4).click();
+  await page.setViewportSize({ width: 740, height: 800 });
+  await stops.nth(3).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator('nav[data-flying="false"]').waitFor();
+  assert.equal(await page.locator(".stop").nth(3).getAttribute("data-state"), "current");
+  const canvas = page.locator("main canvas[data-state=ready]");
+  await canvas.waitFor();
+  await page.getByRole("button", { name: /R1 · Continent/ }).click();
+  await canvas.waitFor();
+  assert.match(await page.locator(".legend").innerText(), /20,038 missing/);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => {
+    const stops = document.querySelectorAll("nav button");
+    stops[5].click();
+    stops[3].click();
+  });
+  await page.locator('nav[data-flying="false"]').waitFor();
+  assert.equal(await stops.nth(3).getAttribute("aria-current"), "step");
+  await context.close();
+  console.log("Interrupted map, route reversal, resize and motion changes passed");
+}
+
+async function loseContext(canvas) {
+  await canvas.evaluate((node) => {
+    const extension = node.getContext("webgl2")?.getExtension("WEBGL_lose_context");
+    if (extension) extension.loseContext();
+    else node.dispatchEvent(new Event("webglcontextlost"));
+  });
+}
+
+async function lifecycle() {
+  const { page, context, release } = await open(1150, "pending-scene", "no-preference");
+  const globe = page.locator(".colophon-globe");
+  await page.locator("main canvas[data-state=ready]").waitFor();
+  await Promise.all([page.waitForRequest(/\/scene-[\w-]+\.js$/), globe.scrollIntoViewIfNeeded()]);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction(
+    () => document.querySelector(".colophon-globe").getBoundingClientRect().top > innerHeight,
+  );
+  release();
+  await page.locator('.colophon-globe[data-mode="live"]').waitFor();
+  const draws = () => page.evaluate(() => window.draws);
+  const before = await draws();
+  await page.waitForTimeout(250);
+  assert.equal(await draws(), before);
+  await globe.scrollIntoViewIfNeeded();
+  await page.waitForFunction((n) => window.draws > n, before);
+  await globe.getByRole("button", { name: "Pause rotation" }).click();
+  await page.waitForTimeout(120);
+  const paused = await draws();
+  await page.waitForTimeout(200);
+  assert.equal(await draws(), paused);
+  await globe.getByRole("button", { name: "Turn globe left" }).press("Enter");
+  assert.ok((await draws()) > paused);
+  await globe.getByRole("button", { name: "Resume rotation" }).click();
+  await loseContext(globe.locator("canvas"));
+  await page.locator(".colophon-globe[data-mode=still]").waitFor();
+  await context.close();
+  for (const action of ["keyboard", "lost", "reduced", "missing-scene"]) {
+    const { context, page } = await open(1024, action, "no-preference");
+    if (action !== "missing-scene") {
+      await page.locator(".opening:not([data-beat=loading])").waitFor();
+      if (action === "keyboard") {
+        await page.keyboard.press("Tab");
+        await page.locator(".skip-opening:focus").waitFor();
+        await page.keyboard.press("Enter");
+      }
+      if (action === "lost") await loseContext(page.locator(".opening canvas"));
+      if (action === "reduced") await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+    await page.locator(".opening").waitFor({ state: "detached" });
+    assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+    await page.locator(".primary").click();
+    await page.locator("h1:focus").waitFor();
+    if (action === "missing-scene" || action === "reduced") {
+      await page.locator(".colophon-globe").scrollIntoViewIfNeeded();
+      await page.locator(".colophon-globe[data-mode=still]").waitFor();
+    }
+    await context.close();
+  }
+  console.log(
+    "Delayed globe, offscreen pause, keyboard controls, lost contexts, motion and missing scene passed",
+  );
+}
+
+// Record the actual sequence from navigation onward. The skip tests can then
+// interrupt any rendered frame without racing a specific short caption.
+async function playback() {
+  const { page, context } = await open(720, "uninterrupted", "no-preference");
+  await page.waitForFunction(() => window.beats.includes("3"), undefined, { timeout: 15000 });
+  await page.setViewportSize({ width: 920, height: 680 });
+  await page.locator(".opening").waitFor({ state: "detached" });
+  assert.deepEqual(await page.evaluate(() => window.beats), ["0", "1", "2", "3"]);
+  assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+  await page.locator(".primary").click();
+  await page.locator("h1:focus").waitFor();
+  await context.close();
+  console.log("All opening captions, resize and automatic handoff passed");
+}
+
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
   // Probe on a blank page so the check never depends on the app to learn the capability.
@@ -264,6 +437,10 @@ async function cinematic() {
     ),
   );
   await probe.close();
+  if (webgl) {
+    await playback();
+    await lifecycle();
+  }
   if (!webgl) console.log("No hardware WebGL 2 here · verifying the fallback path only");
   for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
@@ -271,9 +448,9 @@ async function cinematic() {
     await intro.waitFor();
     assert.equal(await page.locator(".shell").getAttribute("inert"), "");
     await page.locator(".opening:focus").waitFor();
-    assert.equal(await intro.getByRole("button").count(), 0);
+    await intro.getByRole("button", { name: "Skip opening" }).waitFor({ state: "attached" });
     await intro.locator("canvas").waitFor();
-    await page.locator(".opening[data-beat='0']").waitFor();
+    await page.locator(".opening:not([data-beat=loading])").waitFor();
     if (width === 390) {
       // A tap anywhere leaves at once. Focus starts where a fresh load would.
       await intro.click({ position: { x: 40, y: 400 } });
@@ -336,8 +513,9 @@ async function cinematic() {
 
 try {
   await cinematic();
+  await interruptions();
   for (const width of [320, 390, 768, 900, 1440]) await guide(width);
-  await explore();
+  for (const width of [375, 1280]) await explore(width);
   await failures();
   assert.deepEqual(external, []);
   assert.deepEqual(errors, []);
