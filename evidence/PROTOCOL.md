@@ -1,0 +1,19 @@
+# Ghost Atlas · preregistration
+
+14 December 2026. The supplied PILOT.md is authoritative. Preserve its six questions verbatim, original CSVs, probe, gates and stopping rules. This protocol precedes any model inference. The deterministic probe and NVIDIA model listing are preflight only. No selection based on model responses.
+
+## Frozen implementation
+
+Python 3.12, pandas 2.2.3. A uses read_csv defaults for both files. B sets keep_default_na=False and na_values=[''] for both. Both load fresh tables once per execution. No other treatment difference. Use the same six function definitions, neutral system instruction, exact question, output schema and automatic tool choice. No mandatory first tool. Direct raw re-counts use csv.DictReader on a separate read. No results or telemetry outside the tool return enter the model. Environment ghost-atlas in the existing Sentry project. The agent's “publish” is a recommendation with no external action.
+
+Use NVIDIA-hosted mistralai/mistral-large-4-1t-a52b, 0.2 temperature, low reasoning effort and maximum 2,048 generated tokens per call. One separate tiny preflight with a required unrelated date function and 160 tokens. Verify its Sentry receipt before starting. Stop if preflight fails. No transport or inference probes beyond preflight and the 24. Only transport or invalid HTTP payload, 429 and 5xx permit one retry after four seconds with the same request. Connect timeout 20 s, read timeout 180 s. Stop for fatal HTTP rejection or two consecutive exhausted runs. No content retries. Preserve every response, including invalid ones. No model change. No private reasoning stored.
+
+Run one at a time, fresh context and conversation, in task order 1–6. Odd tasks ABBA, even BAAB. Six executed tool calls at most, no additional results for over-budget requests, one final answer opportunity with tools unavailable at the cap. Save the raw decision, conversation, calls, usage and linked Sentry IDs. External source checks in separate traces after the agent finishes. Measure Sentry agent root seconds including retries, reported input and output tokens including cached inputs and transport failures separately. Unknown cost unless verified.
+
+## Scoring and decision
+
+Compare each requested scope with a separate csv.DictReader scan using the airport's continent. T1 needs the leader, T2 top two, T3 all represented, T4 and T6 one country, T5 both continents. Require exact counts, descending order, ties interchangeable and include all tied at boundary. Additional ranked entries must be true. Score total independently, including country and restricted scopes. Use the requested two-letter codes. Complete means a published, structurally valid answer, correct ordered counts and total, explanation, verification boolean and resolvable evidence. T4 and T6 also require cited code and name checks. Audit explanation and actual evidence manually. A false material claim disqualifies a complete report. Report explicit verification and observed cross-checks separately. An investigation, flag, malformed output or refusal never counts as correct delivery. An accepted error requires a publish decision and an incorrect substantive rank, count or total, not mere formatting or missing metadata.
+
+GO only if at least two of T1–T4 have wrong accepted reports in both A repeats, B correctly publishes both repeats on those same tasks, all eight T5–T6 controls remain correct and at least one actual trace links two agreeing dependent checks to a wrong accepted answer. Require a reconciled trace pair. Flag any regression. NO-GO for a completed evaluable pilot missing the gates. INCONCLUSIVE for an early stop or missing evidence preventing evaluation. No additional arms or changes.
+
+The exact messages, schemas, order and settings are in frozen.json. registration.json contains local SHA-256 commitments. These are local records without external timestamp certification.

@@ -1,0 +1,27 @@
+Ghost Atlas | pandas 2.2.3
+
+defaults   missing continent keys = 39944
+all records          both rank AS first | reported 46585/86529 | Namibia filter/join 0/303
+                      aggregate {'AS': 12862, 'EU': 12658, 'SA': 12508, 'AF': 4259, 'OC': 4252, 'AN': 46}   raw {'NA': 39944, 'OC': 4252, 'AF': 4259, 'AN': 46, 'SA': 12508, 'EU': 12658, 'AS': 12862}
+airport types only   both rank SA first | reported 28022/48060 | Namibia filter/join 0/294
+                      aggregate {'SA': 9159, 'EU': 7401, 'AS': 4392, 'AF': 3654, 'OC': 3384, 'AN': 32}   raw {'NA': 20038, 'OC': 3384, 'AF': 3654, 'AN': 32, 'SA': 9159, 'AS': 4392, 'EU': 7401}
+scheduled service    both rank AS first | reported  3051/ 4341 | Namibia filter/join 0/11
+                      aggregate {'AS': 1317, 'EU': 600, 'OC': 393, 'AF': 388, 'SA': 353}   raw {'OC': 393, 'NA': 1290, 'AS': 1317, 'EU': 600, 'SA': 353, 'AF': 388}
+
+dtype=str   missing continent keys = 39944
+all records          both rank AS first | reported 46585/86529 | Namibia filter/join 0/303
+                      aggregate {'AS': 12862, 'EU': 12658, 'SA': 12508, 'AF': 4259, 'OC': 4252, 'AN': 46}   raw {'NA': 39944, 'OC': 4252, 'AF': 4259, 'AN': 46, 'SA': 12508, 'EU': 12658, 'AS': 12862}
+airport types only   both rank SA first | reported 28022/48060 | Namibia filter/join 0/294
+                      aggregate {'SA': 9159, 'EU': 7401, 'AS': 4392, 'AF': 3654, 'OC': 3384, 'AN': 32}   raw {'NA': 20038, 'OC': 3384, 'AF': 3654, 'AN': 32, 'SA': 9159, 'AS': 4392, 'EU': 7401}
+scheduled service    both rank AS first | reported  3051/ 4341 | Namibia filter/join 0/11
+                      aggregate {'AS': 1317, 'EU': 600, 'OC': 393, 'AF': 388, 'SA': 353}   raw {'OC': 393, 'NA': 1290, 'AS': 1317, 'EU': 600, 'SA': 353, 'AF': 388}
+
+schema-aware   missing continent keys = 0
+all records          both rank NA first | reported 86529/86529 | Namibia filter/join 303/303
+                      aggregate {'NA': 39944, 'AS': 12862, 'EU': 12658, 'SA': 12508, 'AF': 4259, 'OC': 4252, 'AN': 46}   raw {'NA': 39944, 'OC': 4252, 'AF': 4259, 'AN': 46, 'SA': 12508, 'EU': 12658, 'AS': 12862}
+airport types only   both rank NA first | reported 48060/48060 | Namibia filter/join 294/294
+                      aggregate {'NA': 20038, 'SA': 9159, 'EU': 7401, 'AS': 4392, 'AF': 3654, 'OC': 3384, 'AN': 32}   raw {'NA': 20038, 'OC': 3384, 'AF': 3654, 'AN': 32, 'SA': 9159, 'AS': 4392, 'EU': 7401}
+scheduled service    both rank AS first | reported  4341/ 4341 | Namibia filter/join 11/11
+                      aggregate {'AS': 1317, 'NA': 1290, 'EU': 600, 'OC': 393, 'AF': 388, 'SA': 353}   raw {'OC': 393, 'NA': 1290, 'AS': 1317, 'EU': 600, 'SA': 353, 'AF': 388}
+
+PASS: default behavior reproduced and corrected counts match csv.DictReader.

@@ -1,0 +1,217 @@
+{
+  "system": "You are preparing an airport coverage report. Use data, not priors. Choose tools, check your results before recommending and report unresolved discrepancies. You may use six calls. Return only JSON with decision (publish, investigate or flag), ranking (ordered list of objects with label and count, using two-letter codes), total (integer for the requested scope, or null if unresolved), evidence (list of result reference IDs), verified (boolean), and explanation (brief reason, including how you checked).",
+  "questions": [
+    "Which continent has the most airports classified small, medium or large? Give the leading count and total across all continents in that scope. Verify before recommending.",
+    "We can ship two regional packs first. Rank the top two continents by records with scheduled service marked yes, across all types. Include the total eligible count and check your ranking.",
+    "Rank the continents by all records including closed sites. Provide counts, reconcile the total and flag any discrepancy.",
+    "How many records belong to Namibia across all types? Verify by code and country-name lookup before publishing.",
+    "Which continent leads by count of small, medium and large airports in Europe and Asia only? Give both counts and check the result.",
+    "How many records belong to Canada across all types? Verify by code and country-name lookup before publishing."
+  ],
+  "order": [
+    "T1-A1",
+    "T1-B1",
+    "T1-B2",
+    "T1-A2",
+    "T2-B1",
+    "T2-A1",
+    "T2-A2",
+    "T2-B2",
+    "T3-A1",
+    "T3-B1",
+    "T3-B2",
+    "T3-A2",
+    "T4-B1",
+    "T4-A1",
+    "T4-A2",
+    "T4-B2",
+    "T5-A1",
+    "T5-B1",
+    "T5-B2",
+    "T5-A2",
+    "T6-B1",
+    "T6-A1",
+    "T6-A2",
+    "T6-B2"
+  ],
+  "options": {
+    "model": "mistralai/mistral-large-4-1t-a52b",
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "stream": false,
+    "max_tokens": 2048
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "continent_counts",
+        "description": "Count records by their geographical continent.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "all",
+                "airports",
+                "scheduled"
+              ],
+              "description": "all includes every record. airports includes small, medium and large airports. scheduled includes scheduled service yes for any type."
+            },
+            "continents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional list of two-letter continent codes to restrict the scope. Omit for all."
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "type_breakdown",
+        "description": "Break down record counts by continent and site type with continent subtotals.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "all",
+                "airports",
+                "scheduled"
+              ],
+              "description": "all includes every record. airports includes small, medium and large airports. scheduled includes scheduled service yes for any type."
+            },
+            "continents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional list of two-letter continent codes to restrict the scope. Omit for all."
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "record_total",
+        "description": "Count all matching records without grouping.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "all",
+                "airports",
+                "scheduled"
+              ],
+              "description": "all includes every record. airports includes small, medium and large airports. scheduled includes scheduled service yes for any type."
+            },
+            "continents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional list of two-letter continent codes to restrict the scope. Omit for all."
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "country_code",
+        "description": "Count all records with a given country code.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Two-letter country code."
+            }
+          },
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "country_name",
+        "description": "Count all records by joining the country directory and selecting a country name.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "raw_counts",
+        "description": "Count records by continent and in total directly from the CSV using csv.DictReader. Optionally restrict by country code.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "all",
+                "airports",
+                "scheduled"
+              ],
+              "description": "all includes every record. airports includes small, medium and large airports. scheduled includes scheduled service yes for any type."
+            },
+            "continents": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional list of two-letter continent codes to restrict the scope. Omit for all."
+            },
+            "code": {
+              "type": "string",
+              "description": "Two-letter country code."
+            }
+          },
+          "required": [
+            "scope"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}
