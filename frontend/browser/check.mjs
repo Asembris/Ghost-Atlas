@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { chromium } from "playwright-core";
+import { headersFor } from "../scripts/output.mjs";
 
 const data = JSON.parse(readFileSync("../exports/ghost-atlas.v1.json", "utf8"));
 const origin = "http://127.0.0.1:4319";
@@ -44,7 +45,7 @@ async function open(width, mode = "normal", motion = "reduce") {
       if (reads === 1 && mode === "delayed") await gate;
       if (reads === 1 && mode === "damaged") return route.fulfill({ body: "invalid" });
     }
-    return route.fulfill({ path: `dist${path}` });
+    return route.fulfill({ path: `dist${path}`, headers: headersFor(path) });
   });
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
