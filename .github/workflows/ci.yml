@@ -11,13 +11,17 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer PR commit can supersede checks. Never interrupt an active release.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   frontend:
     name: Static frontend
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    outputs:
+      digest: ${{ steps.package.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     defaults:
       run:
         working-directory: frontend
@@ -41,6 +45,31 @@ jobs:
         run: npm run build
       - name: Exercise the production site in headless Chrome
         run: npm run browser
+      - name: Package tested bytes and exercise the smoke checks locally
+        id: package
+        run: |
+          node scripts/output.mjs pack "$RUNNER_TEMP/release"
+          node scripts/check-release.mjs "$RUNNER_TEMP/release"
+      - name: Save only the verified Build Output API directory
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/.vercel/output/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Rehearse the release handoff on pull requests
+        if: github.event_name == 'pull_request'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.upload.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/rehearsal/.vercel/output
+      - name: Check the downloaded package without credentials
+        if: github.event_name == 'pull_request'
+        env:
+          EXPECTED_DIGEST: ${{ steps.package.outputs.digest }}
+        run: node scripts/output.mjs verify "$RUNNER_TEMP/rehearsal"
 
   verify:
     name: Offline checks
@@ -89,3 +118,54 @@ jobs:
         run: |
           uv run --offline --frozen python -m ghost_atlas.export
           uv run --offline --frozen python -m ghost_atlas.geography
+
+  deploy:
+    name: Deploy production
+    needs: [frontend, verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'Asembris/Ghost-Atlas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: ghost-atlas-production
+      cancel-in-progress: false
+    env:
+      EXPECTED_DIGEST: ${{ needs.frontend.outputs.digest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: frontend/scripts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Retrieve this run's tested artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.frontend.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release/.vercel/output
+      - name: Verify package integrity and install the pinned CLI
+        run: |
+          node frontend/scripts/output.mjs verify "$RUNNER_TEMP/release"
+          npm install --global --ignore-scripts --no-audit --no-fund vercel@62.2.0
+      - name: Skip stale commits and reruns of superseded releases
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          test -n "$tip"
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Superseded by a newer main commit"
+          fi
+      - name: Release the exact static output to Vercel Hobby
+        if: steps.current.outputs.release == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node frontend/scripts/deploy.mjs
+      - name: Smoke test the public production alias
+        if: steps.current.outputs.release == 'true'
+        run: node frontend/scripts/smoke.mjs "$RUNNER_TEMP/release"
