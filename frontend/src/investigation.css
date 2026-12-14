@@ -1101,6 +1101,9 @@ select {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .opening-caption p,
+  .opening-loading,
+  .pulse,
   .copy,
   .copy > *,
   .atlas,

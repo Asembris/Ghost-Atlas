@@ -8,7 +8,7 @@
   --lift: #141b25;
   --paper: #ede6d8;
   --muted: #9aa3ae;
-  --faint: #6f7884;
+  --faint: #858f9c;
   --rule: rgb(237 230 216 / 0.12);
   --rule-strong: rgb(237 230 216 / 0.24);
   --sodium: #ffb547;
@@ -270,7 +270,7 @@ header {
   transition: color 0.3s var(--ease-out);
 }
 .route [data-past="true"] .num {
-  color: rgb(255 181 71 / 0.6);
+  color: rgb(255 181 71 / 0.72);
 }
 .route [aria-current="step"] {
   color: var(--paper);
