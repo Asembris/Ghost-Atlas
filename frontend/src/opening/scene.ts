@@ -409,7 +409,7 @@ const colophonVertex = /* glsl */ `
     gl_Position = projectionMatrix * mv;
     vColor = mix(vec3(0.5, 0.6, 0.72), vec3(1.0, 0.72, 0.3), aKind);
     float twinkle = 0.85 + 0.15 * sin(uTime * 1.7 + aSeed * 53.0);
-    vAlpha = mix(0.34, 0.7, aKind) * twinkle;
+    vAlpha = mix(0.55, 0.72, aKind) * twinkle;
     gl_PointSize = mix(1.0, 1.35, aKind) * uScale / -mv.z;
   }
 `;
@@ -428,7 +428,7 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
   renderer.setClearColor(0x000000, 0);
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 0, 4.1);
+  camera.position.set(0, 0, 4.7);
 
   const count = geo.flags.length;
   const pos = new Float32Array(count * 3),
@@ -493,7 +493,7 @@ export function createColophon(canvas: HTMLCanvasElement, geo: Geometry) {
     renderer.setSize(size, canvas.clientHeight, false);
     camera.aspect = size / Math.max(1, canvas.clientHeight);
     camera.updateProjectionMatrix();
-    u.uScale.value = ratio * canvas.clientHeight * 0.0105;
+    u.uScale.value = ratio * canvas.clientHeight * 0.0125;
   }
   resize();
   window.addEventListener("resize", resize);
