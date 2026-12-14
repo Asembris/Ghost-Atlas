@@ -59,7 +59,7 @@ Typography, art direction, icons, composition, map treatment and transition desi
 - Keep timing illustrative and interruptible. Call order and batch membership are measured. Per-call durations, per-call tokens, model text and live progress are unavailable. Never imply a proportional waterfall or live run.
 - Preserve manual progression, reduced motion, native headings and table relationships, visible focus, keyboard controls, modal focus return and readable reflow at 320 CSS pixels and 200% zoom. Verify manually with a screen reader before release.
 - [Browser checks](../frontend/browser/check.mjs) use semantic labels, a few class selectors and a raster check for the current warm highlight. Update these intentionally if changing presentation. Preserve the disappearance and restoration assertion. Test transitions in their settled state with reduced motion.
-- Keep the app static. There are no third-party tiles, remote fonts, analytics, SDK calls or login. The core compressed budget is 150 KiB. The sole additional asset is limited to 600 KiB raw. The output checker enforces both and rejects unexpected files. Review any new local assets explicitly.
+- Keep the app static. There are no third-party tiles, remote fonts, analytics, SDK calls or login. The core compressed budget is 150 KiB. The map layer is limited to 600 KiB raw. The optional Three.js opening is a separate lazy chunk limited to 160 KiB compressed and never appears in the entry HTML. Four self-hosted Latin font files are limited to 140 KiB together. The output checker enforces every budget, keeps Three.js out of the core and rejects unexpected files. Review any new local assets explicitly.
 
 ## Immutable evidence
 

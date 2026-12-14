@@ -8,18 +8,22 @@ const origin = "http://127.0.0.1:4319";
 const browser = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : "chrome",
   headless: true,
+  // CI runners have no GPU. Software WebGL 2 lets the optional opening run there too.
+  args:
+    process.platform === "win32" ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const errors = [];
 const external = [];
 const n = new Intl.NumberFormat("en-US").format;
 
 // Only the built files may resolve, even on a machine with network access.
-async function open(width, mode = "normal") {
+async function open(width, mode = "normal", motion = "reduce") {
   const context = await browser.newContext({
     viewport: { width, height: 850 },
-    reducedMotion: "reduce",
+    reducedMotion: motion,
     serviceWorkers: "block",
   });
+  const chunks = [];
   let release;
   const gate = new Promise((resolve) => {
     release = resolve;
@@ -33,6 +37,7 @@ async function open(width, mode = "normal") {
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
+    if (/\/scene-[\w-]+\.js$/.test(path)) chunks.push(path);
     if (path.endsWith(".bin")) {
       reads++;
       if (reads === 1 && mode === "delayed") await gate;
@@ -43,9 +48,16 @@ async function open(width, mode = "normal") {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
+  if (mode === "no-webgl")
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...rest);
+      };
+    });
   await page.goto(origin, { waitUntil: "domcontentloaded" });
   await page.locator(".primary").waitFor();
-  return { context, page, release, reads: () => reads };
+  return { context, page, release, reads: () => reads, chunks };
 }
 
 async function accessibility(page) {
@@ -69,7 +81,8 @@ async function fits(page) {
 }
 
 async function guide(width) {
-  const { context, page, reads } = await open(width);
+  const { context, page, reads, chunks } = await open(width);
+  assert.equal(await page.locator(".opening").count(), 0);
   const ready = page.locator("main canvas[data-state=ready]");
   await ready.waitFor();
   // Compare the highlighted region, allowing raster antialiasing across redraws.
@@ -156,6 +169,7 @@ async function guide(width) {
   await dlg.waitFor({ state: "hidden" });
   assert.ok(await story.evaluate((b) => document.activeElement === b));
   assert.equal(reads(), 1);
+  assert.deepEqual(chunks, []);
   await context.close();
   console.log(width, "px · guide, keyboard, map, dialog and reflow passed");
 }
@@ -237,7 +251,61 @@ async function failures() {
   console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");
 }
 
+// The opening is optional, skippable and never required by the evidence.
+async function cinematic() {
+  for (const width of [390, 1440]) {
+    const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
+    const intro = page.locator(".opening");
+    await intro.waitFor();
+    assert.equal(await page.locator(".shell").getAttribute("inert"), "");
+    await page.locator(".skip:focus").waitFor();
+    await intro.locator("canvas").waitFor();
+    await page.locator(".opening[data-beat='0']").waitFor();
+    await page.keyboard.press("Escape");
+    await intro.waitFor({ state: "detached" });
+    await page.locator("h1:focus").waitFor();
+    assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+    assert.equal(chunks.length, 1);
+    // Map transitions settle on exactly the reduced-motion frame.
+    await page.locator("main canvas[data-state=ready]").waitFor();
+    await page.waitForTimeout(1400);
+    await page.locator(".primary").click();
+    await page.waitForTimeout(1400);
+    assert.match(await page.locator(".geotable").innerText(), /Absent/);
+    assert.equal(
+      await page.locator("main canvas").evaluate((c) => {
+        const pixels = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let gold = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i] > 200 && pixels[i + 2] < 150) gold++;
+        return gold;
+      }),
+      0,
+    );
+    // A reload in the same session goes straight to the investigation, with replay offered.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator(".primary").waitFor();
+    assert.equal(await intro.count(), 0);
+    await page.getByRole("button", { name: "Replay opening" }).click();
+    await intro.waitFor();
+    await page.locator(".skip").click();
+    await intro.waitFor({ state: "detached" });
+    assert.ok(reads() >= 1);
+    await fits(page);
+    await context.close();
+  }
+  const { context, page, chunks } = await open(1280, "no-webgl", "no-preference");
+  assert.equal(await page.locator(".opening").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Replay opening" }).count(), 0);
+  await page.locator(".primary").click();
+  await page.locator("h1:focus").waitFor();
+  assert.deepEqual(chunks, []);
+  await context.close();
+  console.log("Opening skip, focus return, lazy chunk, replay and WebGL fallback passed");
+}
+
 try {
+  await cinematic();
   for (const width of [320, 390, 768, 900, 1440]) await guide(width);
   await explore();
   await failures();
