@@ -7,6 +7,7 @@ import { type Action, type Investigation, navigate, stages } from "./investigati
 import { GuideMap } from "./map/GuideMap";
 import { Opening, shouldOpen } from "./opening/Opening";
 import { Results, Stories } from "./Results";
+import { Route } from "./Route";
 
 export const numerals = ["I", "II", "III", "IV", "V", "VI"] as const;
 const next = [
@@ -47,22 +48,12 @@ function Walkthrough({ data }: { data: Investigation }) {
   }
   return (
     <>
-      <nav aria-label="Investigation steps">
-        <ol>
-          {stages.map((item, i) => (
-            <li key={item}>
-              <button
-                type="button"
-                aria-current={item === stage ? "step" : undefined}
-                data-past={i < index}
-                onClick={() => go({ type: "jump", stage: item })}
-              >
-                <span aria-hidden="true">{numerals[i]}</span> {item}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <Route
+        stops={stages}
+        current={index}
+        labels={numerals}
+        go={(i) => go({ type: "jump", stage: stages[i] ?? stages[0] })}
+      />
       <main className={stage === "Results" ? "summary" : "guide"} data-stage={index + 1}>
         <section aria-labelledby="headline" className="copy" key={`copy-${stage}`}>
           <p className="label kicker">

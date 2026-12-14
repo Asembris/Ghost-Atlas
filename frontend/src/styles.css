@@ -128,61 +128,125 @@ header {
   box-shadow: 0 0 0.6rem rgb(255 181 71 / 0.5);
 }
 
-/* Chapter rail */
-nav ol {
+/* Chapter rail · a flight route between six plates (see Route.tsx) */
+.route {
+  position: relative;
+  --leg: rgb(142 163 189 / 0.32);
+}
+.route ol {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0 0.4rem;
-  counter-reset: plate;
 }
-nav button {
+.route-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.route .leg {
+  fill: none;
+  stroke: var(--leg);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.route .flown {
+  fill: none;
+  stroke: var(--sodium);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px rgb(255 181 71 / 0.65));
+}
+.stop .dot {
+  fill: var(--night);
+  stroke: rgb(142 163 189 / 0.6);
+  stroke-width: 1.2;
+  transition:
+    fill 0.4s var(--ease-out),
+    stroke 0.4s var(--ease-out);
+}
+.stop .halo {
+  fill: rgb(255 181 71 / 0.14);
+  stroke: rgb(255 181 71 / 0.5);
+  stroke-width: 1;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.stop[data-state="past"] .dot {
+  fill: var(--sodium);
+  stroke: var(--sodium);
+}
+.stop[data-state="current"] .dot {
+  fill: var(--sodium);
+  stroke: #fff3d6;
+}
+.route:not([data-flying="true"]) .stop[data-state="current"] .halo {
+  opacity: 1;
+  transform: scale(1);
+  animation: beacon-ring 2.4s var(--ease-out) 0.2s infinite;
+}
+@keyframes beacon-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.plane {
+  fill: #fff3d6;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(255 181 71 / 0.95));
+  transition: opacity 0.18s;
+}
+.route[data-flying="true"] .plane {
+  opacity: 1;
+}
+.route button {
   position: relative;
   width: 100%;
-  min-height: 3.4rem;
+  min-height: 3.6rem;
   text-align: left;
   border: 0;
   border-radius: 0;
   background: none;
   color: var(--muted);
-  padding: 0.85rem 0.2rem 0.6rem;
+  padding: 1.95rem 0.2rem 0.55rem 0;
   font: 500 0.92rem / 1.2 var(--sans);
   letter-spacing: -0.005em;
   transition: color 0.25s var(--ease-out);
 }
-nav button::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: var(--rule-strong);
-  transition:
-    background 0.4s var(--ease-out),
-    height 0.4s var(--ease-out);
-}
-nav button:hover {
+.route button:hover {
   color: var(--paper);
   background: none;
 }
-nav button span {
-  display: block;
+.route .num {
   font: italic 400 1.05rem / 1 var(--serif);
   color: var(--faint);
-  margin-bottom: 0.3rem;
+  margin-right: 0.3rem;
+  transition: color 0.3s var(--ease-out);
 }
-nav [data-past="true"]::before {
-  background: rgb(255 181 71 / 0.5);
+.route [data-past="true"] .num {
+  color: rgb(255 181 71 / 0.6);
 }
-nav [aria-current="step"] {
+.route [aria-current="step"] {
   color: var(--paper);
-  background: none;
 }
-nav [aria-current="step"]::before {
-  height: 2px;
-  background: var(--sodium);
-  box-shadow: 0 0 0.9rem rgb(255 181 71 / 0.6);
-}
-nav [aria-current="step"] span {
+.route [aria-current="step"] .num {
   color: var(--sodium);
+}
+.route button:focus-visible {
+  outline-offset: -2px;
 }
 
 /* Typography */
@@ -354,18 +418,22 @@ footer {
 }
 
 @container page (max-width: 44rem) {
-  nav ol {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .route button {
+    min-height: 3.4rem;
+    padding: 1.9rem 0 0.4rem;
+    text-align: left;
   }
-  nav button {
-    min-height: 2.9rem;
-    padding: 0.55rem 0.15rem 0.4rem;
-    font-size: 0.86rem;
+  /* Narrow rails keep the numerals; stage names stay available to assistive technology. */
+  .route .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  nav button span {
-    display: inline;
-    margin-right: 0.35rem;
-    font-size: 0.95rem;
+  .route .num {
+    font-size: 1.15rem;
   }
   .description {
     max-width: none;
@@ -395,12 +463,6 @@ footer {
   h1 {
     font-size: 2.45rem;
   }
-  nav button {
-    font-size: 0.8rem;
-  }
-  nav button span {
-    display: none;
-  }
 }
 @media (forced-colors: active) {
   [aria-current="step"] {
@@ -415,9 +477,12 @@ footer {
     scroll-behavior: auto;
   }
   button,
-  nav button,
-  nav button::before,
-  .primary span {
+  .primary span,
+  .stop .dot,
+  .stop .halo {
     transition: none;
+  }
+  .route .stop .halo {
+    animation: none;
   }
 }
