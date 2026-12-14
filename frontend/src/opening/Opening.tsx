@@ -97,7 +97,7 @@ export function Opening({ rows, total, missing, done }: Props) {
       small: `${n(missing)} airports · a correct answer`,
     },
     {
-      big: "Two of its tools never saw them.",
+      big: "Two tools left them out of the counts.",
       small: "R1 and R3 · one shared import",
     },
   ];

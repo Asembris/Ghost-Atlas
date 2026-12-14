@@ -36,7 +36,7 @@ it("walks from the recorded T1 answer to all pilot results", async () => {
   click("Compare the repair");
   screen.getByRole("row", { name: "Repaired 48,060 0" });
   click("See pilot results");
-  screen.getByRole("heading", { name: "24 correct totals. 18 complete reports." });
+  screen.getByRole("heading", { name: "24 correct totals. 18 structured passes." });
   screen.getByRole("row", { name: "Tool mismatches 9/37 0/31" });
   screen.getByRole("row", { name: "Structured passes 9/12 9/12" });
   screen.getByText(/original hypothesis failed/);

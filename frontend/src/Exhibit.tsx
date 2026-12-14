@@ -249,7 +249,7 @@ export function scene(stage: Stage, { opening, evidence }: Investigation): Scene
       };
     case "Results":
       return {
-        heading: `${all.total_ok} correct totals. ${all.complete} complete reports.`,
+        heading: `${all.total_ok} correct totals. ${all.complete} structured passes.`,
         description: (
           <>
             The repair eliminated the observed tool discrepancies. Structured completion stayed
