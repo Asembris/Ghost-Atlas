@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Colophon } from "./Colophon";
 import { scene } from "./Exhibit";
 import { Explorer } from "./explorer/Explorer";
 import { type Selection, start } from "./explorer/state";
@@ -191,16 +192,7 @@ export function App({ investigation }: { investigation: Investigation | null }) 
             </section>
           </main>
         )}
-        <footer>
-          <span>OurAirports snapshot · Archived Sentry traces · No live inference</span>
-          {investigation && (
-            <span>
-              {investigation.evidence.summary.all.n} executions ·{" "}
-              {investigation.evidence.summary.all.tools} tool calls ·{" "}
-              {investigation.evidence.pairs.length} matched pairs
-            </span>
-          )}
-        </footer>
+        <Colophon data={investigation} />
       </div>
     </>
   );

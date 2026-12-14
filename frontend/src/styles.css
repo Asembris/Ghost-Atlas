@@ -336,8 +336,7 @@ h4 {
   color: #c9c4b9;
   max-width: 40ch;
 }
-.note,
-footer {
+.note {
   color: var(--muted);
   font-size: 0.86rem;
 }
@@ -435,19 +434,6 @@ button:active {
 }
 .primary:focus-visible {
   outline-color: var(--paper);
-}
-
-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  border-top: 1px solid var(--rule);
-  padding: 1.4rem 0 2.4rem;
-  margin-top: 1rem;
-  font: 500 0.7rem / 1.6 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 @container page (max-width: 44rem) {
