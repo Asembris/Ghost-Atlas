@@ -165,6 +165,12 @@ async function guide(width) {
   await page.keyboard.press("Escape");
   await dlg.waitFor({ state: "hidden" });
   assert.ok(await story.evaluate((b) => document.activeElement === b));
+  // The colophon globe reuses the cached layer and paints statically without motion.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.locator(".colophon-globe[data-mode=still]").waitFor();
+  await page.getByRole("button", { name: /Back to the question/ }).click();
+  await page.locator("h1:focus").waitFor();
+  await fits(page);
   assert.equal(reads(), 1);
   assert.deepEqual(chunks, []);
   await context.close();
@@ -295,6 +301,18 @@ async function cinematic() {
       }),
       0,
     );
+    // The colophon globe shares the lazy chunk and turns under a drag.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const globe = page.locator(".colophon-globe[data-mode=live] canvas");
+    await globe.waitFor();
+    const box = await globe.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+    }
+    assert.equal(chunks.length, 1);
     // A reload in the same session goes straight to the investigation.
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator(".primary").waitFor();
