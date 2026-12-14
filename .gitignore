@@ -97,3 +97,13 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Frontend tooling and local deployment state
+node_modules/
+.npm-cache/
+.vite/
+.vercel/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
