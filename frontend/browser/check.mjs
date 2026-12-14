@@ -132,6 +132,7 @@ async function guide(width) {
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Back");
   await page.keyboard.press("Enter");
+  await page.locator("h1:focus").waitFor();
   await ready.waitFor();
   const region = page.getByRole("button", { name: "Europe", exact: true });
   await region.focus();

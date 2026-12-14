@@ -1,4 +1,5 @@
 import { useReducer, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { scene } from "./Exhibit";
 import { Explorer } from "./explorer/Explorer";
 import { type Selection, start } from "./explorer/state";
@@ -14,12 +15,11 @@ function Walkthrough({ data }: { data: Investigation }) {
   const index = stages.indexOf(stage);
   const next = stages[index + 1];
   function go(action: Action) {
-    dispatch(action);
-    requestAnimationFrame(() => {
-      title.current?.focus({ preventScroll: true });
-      if ((title.current?.getBoundingClientRect().top ?? 0) < 0)
-        title.current?.closest("main")?.scrollIntoView?.({ block: "start" });
-    });
+    // Finish focus transfer in this event so the next keystroke keeps its target.
+    flushSync(() => dispatch(action));
+    title.current?.focus({ preventScroll: true });
+    if ((title.current?.getBoundingClientRect().top ?? 0) < 0)
+      title.current?.closest("main")?.scrollIntoView?.({ block: "start" });
   }
   return (
     <>

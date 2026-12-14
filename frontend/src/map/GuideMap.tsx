@@ -52,6 +52,7 @@ export function GuideMap({
         </p>
       )}
       <WorldMap
+        key={key}
         data={data.evidence}
         scope="T1"
         shown={choices[key].counts}
