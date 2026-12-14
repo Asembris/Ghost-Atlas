@@ -112,7 +112,7 @@ function Globe({ rows }: { rows: number }) {
   );
 }
 
-export function Colophon({ data }: { data: Investigation | null }) {
+export function Colophon({ data, onReturn }: { data: Investigation; onReturn: () => void }) {
   const all = data?.evidence.summary.all;
   const rows = data?.evidence.loads.A.rows;
   return (
@@ -154,9 +154,9 @@ export function Colophon({ data }: { data: Investigation | null }) {
             type="button"
             className="to-top"
             onClick={() => {
+              onReturn();
               const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
               window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-              document.getElementById("headline")?.focus({ preventScroll: true });
             }}
           >
             Back to the question <span aria-hidden="true">↑</span>

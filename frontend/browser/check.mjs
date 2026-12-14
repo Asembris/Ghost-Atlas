@@ -166,10 +166,13 @@ async function guide(width) {
   await dlg.waitFor({ state: "hidden" });
   assert.ok(await story.evaluate((b) => document.activeElement === b));
   // The colophon globe reuses the cached layer and paints statically without motion.
+  await stages.last().click();
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.locator(".colophon-globe[data-mode=still]").waitFor();
   await page.getByRole("button", { name: /Back to the question/ }).click();
   await page.locator("h1:focus").waitFor();
+  assert.equal(await stages.first().getAttribute("aria-current"), "step");
+  assert.match(await page.locator("h1").innerText(), /20,038/);
   await fits(page);
   assert.equal(reads(), 1);
   assert.deepEqual(chunks, []);
