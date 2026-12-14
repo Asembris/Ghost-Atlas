@@ -1,24 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { digest, files } from "./output.mjs";
-
-// Pin the existing Hobby project without putting private account IDs in Git.
-// A token scoped to a different account must never create a new project.
-const TEAM = "29c0e9a204826faae37817bb4c637ff7d8a6d52c592dfe2372b8a10be66c18bd";
-const PROJECT = "f7a5178babc107b8ff47ccd75dc632813d171edf6d19279bc70d22a5c79c5aeb";
-const fingerprint = (id) => createHash("sha256").update(id).digest("hex");
-
-async function api(path) {
-  const response = await fetch(`https://api.vercel.com${path}`, {
-    headers: { Authorization: `Bearer ${process.env.VERCEL_TOKEN}` },
-    redirect: "error",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new Error(`Vercel target lookup failed (HTTP ${response.status})`);
-  return response.json();
-}
+import { pinnedTarget, verifyTarget } from "./target.mjs";
 
 const {
   GITHUB_EVENT_NAME,
@@ -35,23 +19,8 @@ assert.ok(VERCEL_TOKEN, "Configure the VERCEL_TOKEN Actions secret before deploy
 const cwd = join(RUNNER_TEMP, "release");
 const output = join(cwd, ".vercel", "output");
 assert.equal(digest(output), EXPECTED_DIGEST, "Untested prebuilt output");
-const { teams } = await api("/v2/teams?limit=100");
-const team = teams.find(({ id }) => fingerprint(id) === TEAM);
-assert.ok(team?.billing?.plan === "hobby", "Expected the configured Hobby team");
-const project = await api(`/v9/projects/ghost-atlas?teamId=${encodeURIComponent(team.id)}`);
-assert.ok(
-  project.accountId === team.id &&
-    fingerprint(project.id) === PROJECT &&
-    project.name === "ghost-atlas",
-  "Wrong project",
-);
-assert.ok(
-  !project.link ||
-    (project.link.type === "github" &&
-      project.link.org === "Asembris" &&
-      project.link.repo === "Ghost-Atlas"),
-  "Unexpected Git link",
-);
+const target = pinnedTarget(process.env);
+await verifyTarget(target);
 
 function vercel(...args) {
   const result = spawnSync(
@@ -66,8 +35,8 @@ function vercel(...args) {
         CI: "1",
         VERCEL_TELEMETRY_DISABLED: "1",
         VERCEL_TOKEN,
-        VERCEL_ORG_ID: team.id,
-        VERCEL_PROJECT_ID: project.id,
+        VERCEL_ORG_ID: target.teamId,
+        VERCEL_PROJECT_ID: target.projectId,
       },
     },
   );
