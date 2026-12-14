@@ -253,11 +253,12 @@ async function failures() {
 
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
-  const probe = await open(1280, "normal");
-  const webgl = await probe.page.evaluate(() =>
+  // Probe on a blank page so the check never depends on the app to learn the capability.
+  const probe = await browser.newContext();
+  const webgl = await (await probe.newPage()).evaluate(() =>
     Boolean(document.createElement("canvas").getContext("webgl2")),
   );
-  await probe.context.close();
+  await probe.close();
   if (!webgl) console.log("WebGL 2 unavailable here · verifying the fallback path only");
   for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
