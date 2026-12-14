@@ -257,6 +257,42 @@ async function failures() {
   console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");
 }
 
+async function interruptions() {
+  const { context, page } = await open(1280, "no-webgl", "no-preference");
+  await page.evaluate(() => {
+    window.paints = 0;
+    const original = CanvasRenderingContext2D.prototype.clearRect;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas.closest("main")) window.paints++;
+      return original.apply(this, args);
+    };
+  });
+  const stops = page.locator("nav button");
+  await stops.nth(1).click();
+  await page.waitForFunction(() => window.paints > 3);
+  await stops.nth(4).click();
+  await page.setViewportSize({ width: 740, height: 800 });
+  await stops.nth(3).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator('nav[data-flying="false"]').waitFor();
+  assert.equal(await page.locator(".stop").nth(3).getAttribute("data-state"), "current");
+  const canvas = page.locator("main canvas[data-state=ready]");
+  await canvas.waitFor();
+  await page.getByRole("button", { name: /R1 · Continent/ }).click();
+  await canvas.waitFor();
+  assert.match(await page.locator(".legend").innerText(), /20,038 missing/);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => {
+    const stops = document.querySelectorAll("nav button");
+    stops[5].click();
+    stops[3].click();
+  });
+  await page.locator('nav[data-flying="false"]').waitFor();
+  assert.equal(await stops.nth(3).getAttribute("aria-current"), "step");
+  await context.close();
+  console.log("Interrupted map, route reversal, resize and motion changes passed");
+}
+
 // The opening is optional, skippable and never required by the evidence.
 async function cinematic() {
   // Probe on a blank page so the check never depends on the app to learn the capability.
@@ -339,6 +375,7 @@ async function cinematic() {
 
 try {
   await cinematic();
+  await interruptions();
   for (const width of [320, 390, 768, 900, 1440]) await guide(width);
   await explore();
   await failures();
