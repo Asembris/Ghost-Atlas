@@ -10,6 +10,15 @@ from ghost_atlas.replay import digest
 from ghost_atlas.run import read
 
 
+def test_public_exhibit_and_local_shot_list():
+    from ghost_atlas.archive_export import PLAN, audit, capture_plan
+    from ghost_atlas.export import PUBLIC, canonical
+
+    result, archive = audit()
+    assert PUBLIC.read_bytes() == canonical(result)
+    assert PLAN.read_bytes() == capture_plan(archive)
+
+
 def test_preserved_pilot_files():
     from ghost_atlas.paths import ROOT
 

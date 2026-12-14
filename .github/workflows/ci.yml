@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           test -z "$(git ls-files --cached --ignored --exclude-standard)"
-          for path in .env .private/sentry.env .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv; do
+          for path in .env .private/sentry.env .private/SENTRY_CAPTURE.md exports/private.json .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv; do
             git check-ignore --quiet --no-index "$path"
           done
 
@@ -56,3 +56,6 @@ jobs:
           uv run --offline --frozen python -m ghost_atlas.probe > "$RUNNER_TEMP/probe.txt"
           diff --strip-trailing-cr evidence/probe-output.txt "$RUNNER_TEMP/probe.txt"
           uv run --offline --frozen python -m ghost_atlas.replay
+
+      - name: Verify canonical public evidence
+        run: uv run --offline --frozen python -m ghost_atlas.export
