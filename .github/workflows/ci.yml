@@ -14,6 +14,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  frontend:
+    name: Static frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked frontend dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Check lint and formatting
+        run: npm run lint
+      - name: Test evidence and interactions
+        run: npm test
+      - name: Build and inspect static output
+        run: npm run build
+
   verify:
     name: Offline checks
     runs-on: ubuntu-24.04
@@ -27,7 +53,7 @@ jobs:
         shell: bash
         run: |
           test -z "$(git ls-files --cached --ignored --exclude-standard)"
-          for path in .env .private/sentry.env .private/SENTRY_CAPTURE.md exports/private.json .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv; do
+          for path in .env .private/sentry.env .private/SENTRY_CAPTURE.md exports/private.json .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv frontend/.env.local frontend/.vercel/project.json frontend/dist/index.html frontend/node_modules/example; do
             git check-ignore --quiet --no-index "$path"
           done
 
