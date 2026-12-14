@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { loadInvestigation } from "./investigation";
+import "./fonts.css";
 import "./styles.css";
 import "./investigation.css";
 

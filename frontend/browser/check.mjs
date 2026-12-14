@@ -14,12 +14,13 @@ const external = [];
 const n = new Intl.NumberFormat("en-US").format;
 
 // Only the built files may resolve, even on a machine with network access.
-async function open(width, mode = "normal") {
+async function open(width, mode = "normal", motion = "reduce") {
   const context = await browser.newContext({
     viewport: { width, height: 850 },
-    reducedMotion: "reduce",
+    reducedMotion: motion,
     serviceWorkers: "block",
   });
+  const chunks = [];
   let release;
   const gate = new Promise((resolve) => {
     release = resolve;
@@ -33,6 +34,7 @@ async function open(width, mode = "normal") {
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     if (!/^\/(index\.html|assets\/[\w.-]+)$/.test(path)) return route.abort();
+    if (/\/scene-[\w-]+\.js$/.test(path)) chunks.push(path);
     if (path.endsWith(".bin")) {
       reads++;
       if (reads === 1 && mode === "delayed") await gate;
@@ -43,9 +45,16 @@ async function open(width, mode = "normal") {
   const page = await context.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(6000);
+  if (mode === "no-webgl")
+    await page.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return /webgl/.test(type) ? null : get.call(this, type, ...rest);
+      };
+    });
   await page.goto(origin, { waitUntil: "domcontentloaded" });
   await page.locator(".primary").waitFor();
-  return { context, page, release, reads: () => reads };
+  return { context, page, release, reads: () => reads, chunks };
 }
 
 async function accessibility(page) {
@@ -69,7 +78,8 @@ async function fits(page) {
 }
 
 async function guide(width) {
-  const { context, page, reads } = await open(width);
+  const { context, page, reads, chunks } = await open(width);
+  assert.equal(await page.locator(".opening").count(), 0);
   const ready = page.locator("main canvas[data-state=ready]");
   await ready.waitFor();
   // Compare the highlighted region, allowing raster antialiasing across redraws.
@@ -155,7 +165,14 @@ async function guide(width) {
   await page.keyboard.press("Escape");
   await dlg.waitFor({ state: "hidden" });
   assert.ok(await story.evaluate((b) => document.activeElement === b));
+  // The colophon globe reuses the cached layer and paints statically without motion.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.locator(".colophon-globe[data-mode=still]").waitFor();
+  await page.getByRole("button", { name: /Back to the question/ }).click();
+  await page.locator("h1:focus").waitFor();
+  await fits(page);
   assert.equal(reads(), 1);
+  assert.deepEqual(chunks, []);
   await context.close();
   console.log(width, "px · guide, keyboard, map, dialog and reflow passed");
 }
@@ -237,7 +254,88 @@ async function failures() {
   console.log("Delayed and damaged layers, retry, resize and 200% zoom passed");
 }
 
+// The opening is optional, skippable and never required by the evidence.
+async function cinematic() {
+  // Probe on a blank page so the check never depends on the app to learn the capability.
+  const probe = await browser.newContext();
+  const webgl = await (await probe.newPage()).evaluate(() =>
+    Boolean(
+      document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
+    ),
+  );
+  await probe.close();
+  if (!webgl) console.log("No hardware WebGL 2 here · verifying the fallback path only");
+  for (const width of webgl ? [390, 1440] : []) {
+    const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
+    const intro = page.locator(".opening");
+    await intro.waitFor();
+    assert.equal(await page.locator(".shell").getAttribute("inert"), "");
+    await page.locator(".opening:focus").waitFor();
+    assert.equal(await intro.getByRole("button").count(), 0);
+    await intro.locator("canvas").waitFor();
+    await page.locator(".opening[data-beat='0']").waitFor();
+    if (width === 390) {
+      // A tap anywhere leaves at once. Focus starts where a fresh load would.
+      await intro.click({ position: { x: 40, y: 400 } });
+      await intro.waitFor({ state: "detached" });
+    } else {
+      await page.keyboard.press("Escape");
+      await intro.waitFor({ state: "detached" });
+      await page.locator("h1:focus").waitFor();
+    }
+    assert.equal(await page.locator(".shell").getAttribute("inert"), null);
+    assert.equal(chunks.length, 1);
+    // Map transitions settle on exactly the reduced-motion frame.
+    await page.locator("main canvas[data-state=ready]").waitFor();
+    await page.waitForTimeout(1400);
+    await page.locator(".primary").click();
+    await page.waitForTimeout(1400);
+    assert.match(await page.locator(".geotable").innerText(), /Absent/);
+    assert.equal(
+      await page.locator("main canvas").evaluate((c) => {
+        const pixels = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let gold = 0;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (pixels[i] > 200 && pixels[i + 2] < 150) gold++;
+        return gold;
+      }),
+      0,
+    );
+    // The colophon globe shares the lazy chunk and turns under a drag.
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    const globe = page.locator(".colophon-globe[data-mode=live] canvas");
+    await globe.waitFor();
+    const box = await globe.boundingBox();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+    }
+    assert.equal(chunks.length, 1);
+    // A reload in the same session goes straight to the investigation.
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.locator(".primary").waitFor();
+    assert.equal(await intro.count(), 0);
+    assert.ok(reads() >= 1);
+    await fits(page);
+    await context.close();
+  }
+  const { context, page, chunks } = await open(1280, "no-webgl", "no-preference");
+  assert.equal(await page.locator(".opening").count(), 0);
+  await page.locator(".primary").click();
+  await page.locator("h1:focus").waitFor();
+  assert.deepEqual(chunks, []);
+  await context.close();
+  console.log(
+    webgl
+      ? "Opening key and tap exits, focus return, lazy chunk and WebGL fallback passed"
+      : "WebGL fallback passed · opening not exercised",
+  );
+}
+
 try {
+  await cinematic();
   for (const width of [320, 390, 768, 900, 1440]) await guide(width);
   await explore();
   await failures();

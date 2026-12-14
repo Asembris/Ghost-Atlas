@@ -1,11 +1,37 @@
-import { useReducer, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Colophon } from "./Colophon";
 import { scene } from "./Exhibit";
 import { Explorer } from "./explorer/Explorer";
 import { type Selection, start } from "./explorer/state";
 import { type Action, type Investigation, navigate, stages } from "./investigation";
 import { GuideMap } from "./map/GuideMap";
+import { Opening, shouldOpen } from "./opening/Opening";
 import { Results, Stories } from "./Results";
+import { Route } from "./Route";
+
+export const numerals = ["I", "II", "III", "IV", "V", "VI"] as const;
+const next = [
+  "Inspect the tools",
+  "Check the second grouping",
+  "Follow the recovery",
+  "Compare the repair",
+  "See pilot results",
+  "Start again",
+] as const;
+
+/** Set figures in the display face's italic, the way an atlas sets its plate numbers. */
+export function emphasize(text: string) {
+  return text.split(/(\d[\d,]*)/).map((part, i) =>
+    i % 2 ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: static split of a fixed string
+      <em key={i}>{part}</em>
+    ) : (
+      // biome-ignore lint/suspicious/noArrayIndexKey: static split of a fixed string
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
 
 function Walkthrough({ data }: { data: Investigation }) {
   const [stage, dispatch] = useReducer(navigate, stages[0]);
@@ -13,7 +39,7 @@ function Walkthrough({ data }: { data: Investigation }) {
   const title = useRef<HTMLHeadingElement>(null);
   const view = scene(stage, data);
   const index = stages.indexOf(stage);
-  const next = stages[index + 1];
+  const following = stages[index + 1];
   function go(action: Action) {
     // Finish focus transfer in this event so the next keystroke keeps its target.
     flushSync(() => dispatch(action));
@@ -23,28 +49,22 @@ function Walkthrough({ data }: { data: Investigation }) {
   }
   return (
     <>
-      <nav aria-label="Investigation steps">
-        <ol>
-          {stages.map((item, i) => (
-            <li key={item}>
-              <button
-                type="button"
-                aria-current={item === stage ? "step" : undefined}
-                onClick={() => go({ type: "jump", stage: item })}
-              >
-                <span aria-hidden="true">0{i + 1}</span> {item}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <main className={stage === "Results" ? "summary" : "guide"}>
-        <section aria-labelledby="headline" className="copy">
-          <p className="label">
-            Step {index + 1} of {stages.length} &nbsp; / &nbsp; {stage}
+      <Route
+        stops={stages}
+        current={index}
+        labels={numerals}
+        go={(i) => go({ type: "jump", stage: stages[i] ?? stages[0] })}
+      />
+      <main className={stage === "Results" ? "summary" : "guide"} data-stage={index + 1}>
+        <section aria-labelledby="headline" className="copy" key={`copy-${stage}`}>
+          <p className="label kicker">
+            <span className="plate">Plate {numerals[index]}</span>
+            <span>
+              Step {index + 1} of {stages.length} · {stage}
+            </span>
           </p>
           <h1 tabIndex={-1} id="headline" ref={title}>
-            {view.heading}
+            {emphasize(view.heading)}
           </h1>
           <p className="description">{view.description}</p>
           <div className="actions">
@@ -56,22 +76,12 @@ function Walkthrough({ data }: { data: Investigation }) {
             <button
               type="button"
               className="primary"
-              onClick={() => go(next ? { type: "next" } : { type: "jump", stage: stages[0] })}
+              onClick={() => go(following ? { type: "next" } : { type: "jump", stage: stages[0] })}
             >
-              {
-                [
-                  "Inspect the tools",
-                  "Check the second grouping",
-                  "Follow the recovery",
-                  "Compare the repair",
-                  "See pilot results",
-                  "Start again",
-                ][index]
-              }{" "}
-              <span aria-hidden="true">→</span>
+              {next[index]} <span aria-hidden="true">→</span>
             </button>
           </div>
-          <figure>
+          <figure className="evidence">
             <figcaption>
               <span className="label">{view.source}</span>
               <strong>{view.caption}</strong>
@@ -92,10 +102,11 @@ function Walkthrough({ data }: { data: Investigation }) {
               )
             }
           >
-            Open execution explorer →
+            <span className="trace-glyph" aria-hidden="true" />
+            Open execution explorer <span aria-hidden="true">→</span>
           </button>
         </section>
-        {stage !== "Results" && <GuideMap key={stage} stage={stage} data={data} />}
+        {stage !== "Results" && <GuideMap key={`map-${stage}`} stage={stage} data={data} />}
       </main>
 
       <Stories data={data.evidence} open={open} />
@@ -105,39 +116,84 @@ function Walkthrough({ data }: { data: Investigation }) {
   );
 }
 
-export function App({ investigation }: { investigation: Investigation | null }) {
+function Mark() {
   return (
-    <div className="shell">
-      <header>
-        <strong>
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="14" cy="14" r="12" />
-            <ellipse cx="14" cy="14" rx="5" ry="12" />
-            <path d="M2 14h24M4 7.5q10 4 20 0M4 20.5q10-4 20 0" />
-          </svg>{" "}
-          Ghost Atlas
-        </strong>
-        <span>Recorded replay</span>
-      </header>
-      {investigation ? (
-        <Walkthrough data={investigation} />
-      ) : (
-        <main>
-          <section role="alert">
-            <h1>Evidence unavailable</h1>
-            <p>The recorded data could not be verified. Reload the page to try again.</p>
-          </section>
-        </main>
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 30 30"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      aria-hidden="true"
+    >
+      <circle cx="15" cy="15" r="13" opacity="0.55" />
+      <ellipse cx="15" cy="15" rx="5.5" ry="13" opacity="0.55" />
+      <path d="M2 15h26" opacity="0.55" />
+      <circle cx="9.5" cy="10" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="18.5" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="20.5" r="2.2" strokeDasharray="1.4 1.2" />
+    </svg>
+  );
+}
+
+export function App({ investigation }: { investigation: Investigation | null }) {
+  const [opening, setOpening] = useState(() => investigation !== null && shouldOpen());
+  // Keyboard users continue from the headline. Otherwise focus starts where a fresh load would.
+  // Focus only after React has committed the page without `inert`.
+  const resume = useRef(false);
+  const end = useCallback((keyboard: boolean) => {
+    resume.current = keyboard;
+    setOpening(false);
+  }, []);
+  useEffect(() => {
+    if (opening || !resume.current) return;
+    resume.current = false;
+    document.getElementById("headline")?.focus({ preventScroll: true });
+  }, [opening]);
+  const t1 = investigation?.opening;
+  return (
+    <>
+      {opening && t1 && (
+        <Opening
+          rows={investigation.evidence.loads.A.rows}
+          total={t1.a.total}
+          missing={t1.group.missing}
+          done={end}
+        />
       )}
-      <footer>OurAirports snapshot · Archived Sentry traces · No live inference</footer>
-    </div>
+      <div className="shell" inert={opening || undefined}>
+        <header>
+          <strong className="brand">
+            <Mark />
+            <span>
+              Ghost <i>Atlas</i>
+            </span>
+          </strong>
+          <p className="dek" aria-hidden="true">
+            The case of the <i>missing continent</i>
+          </p>
+          <div className="masthead-meta">
+            <span className="beacon" aria-hidden="true" />
+            <span className="status">Recorded replay</span>
+            <span className="offline" aria-hidden="true">
+              Offline evidence
+            </span>
+          </div>
+        </header>
+        {investigation ? (
+          <Walkthrough data={investigation} />
+        ) : (
+          <main>
+            <section role="alert" className="failure">
+              <p className="label">Verification failed</p>
+              <h1>Evidence unavailable</h1>
+              <p>The recorded data could not be verified. Reload the page to try again.</p>
+            </section>
+          </main>
+        )}
+        <Colophon data={investigation} />
+      </div>
+    </>
   );
 }

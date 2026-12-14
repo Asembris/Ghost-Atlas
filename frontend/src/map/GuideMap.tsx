@@ -35,8 +35,8 @@ export function GuideMap({
   )[stage];
   const [key, select] = useState<keyof typeof choices>(initial);
   return (
-    <section aria-label="Compare geographic coverage">
-      <div className="switches">
+    <section aria-label="Compare geographic coverage" className="atlas">
+      <div className="switches" data-count={options.length}>
         {options.map((o) => (
           <button type="button" key={o} aria-pressed={key === o} onClick={() => select(o)}>
             {choices[o].name}

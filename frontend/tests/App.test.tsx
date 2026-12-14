@@ -65,3 +65,12 @@ it("rejects missing story evidence and shows a safe fallback", () => {
   expect(screen.queryByText(/untrusted input/)).toBeNull();
   expect(screen.queryByRole("figure")).toBeNull();
 });
+
+it("never requires the cinematic opening and sets figures in italic", () => {
+  render(<App investigation={investigation} />);
+  // jsdom has no WebGL 2 or media queries, the same path as a fallback browser.
+  expect(screen.queryByRole("region", { name: "Opening sequence" })).toBeNull();
+  const heading = screen.getByRole("heading", { level: 1 });
+  expect(heading.querySelector("em")?.textContent).toBe("20,038");
+  expect(document.querySelector(".shell")?.hasAttribute("inert")).toBe(false);
+});

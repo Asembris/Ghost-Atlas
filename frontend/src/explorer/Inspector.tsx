@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Evidence, Run, Step } from "../evidence";
 import { n, scopes } from "../format";
 import { expected, type Scope, scopeOf } from "../map/geometry";
@@ -75,7 +76,9 @@ export function Inspector({
       )}
       <div className="layers">
         <div>
-          <h4>Agent-visible result</h4>
+          <h4>
+            <span aria-hidden="true">1</span> Agent-visible result
+          </h4>
           {grouped ? (
             <p>
               {Object.entries(step.continents)
@@ -94,7 +97,9 @@ export function Inspector({
           )}
         </div>
         <div>
-          <h4>Sentry diagnostics</h4>
+          <h4>
+            <span aria-hidden="true">2</span> Sentry diagnostics
+          </h4>
           <p>
             {shared
               ? `Shared import ${load} · ${load === "A" ? "pandas defaults" : "empty fields only"}`
@@ -112,7 +117,14 @@ export function Inspector({
           )}
         </div>
         <div>
-          <h4>Independent CSV check</h4>
+          <h4>
+            <span aria-hidden="true">3</span> Independent CSV check
+          </h4>
+          <span
+            className="coverage"
+            aria-hidden="true"
+            style={{ "--cover": step.returned / step.eligible } as CSSProperties}
+          />
           <p>
             {scopes[scope]} · {n(step.returned)} of {n(step.eligible)} covered (
             {((100 * step.returned) / step.eligible).toFixed(1)}%)

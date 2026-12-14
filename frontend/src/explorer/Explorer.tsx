@@ -94,9 +94,13 @@ export function Explorer({
             ))}
           </div>
         </div>
-        <p>
-          {scopes[task]} ·{" "}
-          {pair.same_calls ? "Identical tools and arguments in order" : "Different call sequences"}
+        <p className="scope-line">
+          <span>{scopes[task]}</span>
+          <span>
+            {pair.same_calls
+              ? "Identical tools and arguments in order"
+              : "Different call sequences"}
+          </span>
         </p>
         {task === "T4" && (
           <p>NA is Namibia in the country column. AF is Africa in the continent column.</p>
@@ -110,8 +114,14 @@ export function Explorer({
             <p className="hint">
               Calls in one turn were requested together. Order shows sequence only.
             </p>
+            <p className="source-node">
+              <b>Import {state.arm === "baseline" ? "A" : "B"}</b>
+              {state.arm === "baseline"
+                ? "pandas defaults · the code NA becomes null"
+                : "empty fields only · the code NA is kept"}
+            </p>
             {turns(selected).map(([turn, calls]) => (
-              <div key={turn}>
+              <div key={turn} className="turn">
                 <h4>Turn {turn}</h4>
                 {calls?.map(({ step: s, ref }) => (
                   <button
@@ -119,6 +129,8 @@ export function Explorer({
                     className={
                       step?.source === "shared" && s.source === "shared" ? "linked" : undefined
                     }
+                    data-source={s.source}
+                    data-match={s.matches_csv}
                     type="button"
                     aria-pressed={state.call === ref}
                     onClick={() => inspect(ref)}
@@ -126,13 +138,18 @@ export function Explorer({
                     R{ref} · {s.tool}
                     <small>
                       {s.source === "csv" ? "Separate read" : "Shared import"} ·{" "}
-                      {s.matches_csv ? "Matches" : "Mismatch"}
+                      <b>{s.matches_csv ? "Matches" : "Mismatch"}</b>
                     </small>
                   </button>
                 ))}
               </div>
             ))}
-            <button type="button" aria-pressed={state.call === null} onClick={() => inspect(null)}>
+            <button
+              type="button"
+              className="final"
+              aria-pressed={state.call === null}
+              onClick={() => inspect(null)}
+            >
               Final report
             </button>
             <p className="hint">

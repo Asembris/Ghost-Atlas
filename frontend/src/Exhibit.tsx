@@ -34,6 +34,54 @@ export function Comparison({
   );
 }
 
+type Branch = { ref: string; tool: string; note: string; state: "lost" | "kept" | "quiet" };
+// Data lineage: which reads share one parsed table, and which reads the file again.
+export function Lineage({
+  load,
+  branches,
+  label,
+}: {
+  load: { name: string; rule: string; state: "lost" | "kept" };
+  branches: Branch[];
+  label: string;
+}) {
+  return (
+    <div className="lineage">
+      <p className="sr">{label}</p>
+      <p className="node file">
+        <b>airports.csv</b>
+        <span>unchanged source</span>
+      </p>
+      <div className="flows">
+        <div className="via" data-state={load.state}>
+          <p className="node import">
+            <b>{load.name}</b>
+            <span>{load.rule}</span>
+          </p>
+          <ul>
+            {branches
+              .filter((b) => b.ref !== "R4")
+              .map((b) => (
+                <li key={b.ref} data-state={b.state}>
+                  <b>{b.ref}</b> <code>{b.tool}</code> <span>{b.note}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
+        {branches
+          .filter((b) => b.ref === "R4")
+          .map((b) => (
+            <ul key={b.ref} className="direct">
+              <li data-state={b.state}>
+                <b>{b.ref}</b> <code>{b.tool}</code> <span>{b.note}</span>
+              </li>
+            </ul>
+          ))}
+      </div>
+    </div>
+  );
+}
+
 type Scene = {
   heading: string;
   description: ReactNode;
@@ -105,13 +153,23 @@ export function scene(stage: Stage, { opening, evidence }: Investigation): Scene
         source: `${pair.baseline} · R1 + R3 · Sentry diagnostics`,
         caption: "Shared import",
         content: (
-          <Comparison
-            headings={["Grouping", "Turn", "Null keys"]}
-            rows={[
-              ["Continent", group.turn, n(group.null_keys)],
-              ["Continent and type", types.turn, n(types.null_keys)],
-            ]}
-          />
+          <>
+            <Lineage
+              label="R1 and R3 both read the default import, which turned the code NA into null"
+              load={{ name: "Import A", rule: "pandas defaults · NA → null", state: "lost" }}
+              branches={[
+                { ref: "R1", tool: group.tool, note: `−${n(group.missing)}`, state: "lost" },
+                { ref: "R3", tool: types.tool, note: `−${n(types.missing)}`, state: "lost" },
+              ]}
+            />
+            <Comparison
+              headings={["Grouping", "Turn", "Null keys"]}
+              rows={[
+                ["Continent", group.turn, n(group.null_keys)],
+                ["Continent and type", types.turn, n(types.null_keys)],
+              ]}
+            />
+          </>
         ),
         note: "Both omitted the same records. The trace exposed the shared load. The agent saw only the tool results.",
       };
@@ -127,13 +185,29 @@ export function scene(stage: Stage, { opening, evidence }: Investigation): Scene
         source: `${pair.baseline} · R1 + R${a.recovery_step}`,
         caption: "Records represented",
         content: (
-          <Comparison
-            headings={["Read", "Counted", "Missing"]}
-            rows={[
-              ["Shared import", n(group.returned), n(group.missing)],
-              ["Direct CSV", n(raw.returned), n(raw.missing)],
-            ]}
-          />
+          <>
+            <Lineage
+              label="R4 read the CSV file directly and recovered North America"
+              load={{ name: "Import A", rule: "pandas defaults · NA → null", state: "lost" }}
+              branches={[
+                { ref: "R1", tool: group.tool, note: `−${n(group.missing)}`, state: "quiet" },
+                { ref: "R3", tool: types.tool, note: `−${n(types.missing)}`, state: "quiet" },
+                {
+                  ref: "R4",
+                  tool: raw.tool,
+                  note: `turn ${raw.turn} · ${n(raw.returned)}`,
+                  state: "kept",
+                },
+              ]}
+            />
+            <Comparison
+              headings={["Read", "Counted", "Missing"]}
+              rows={[
+                ["Shared import", n(group.returned), n(group.missing)],
+                ["Direct CSV", n(raw.returned), n(raw.missing)],
+              ]}
+            />
+          </>
         ),
         note: "The agent reported the discrepancy. An evaluation based only on the final total would have missed it.",
       };
@@ -149,13 +223,27 @@ export function scene(stage: Stage, { opening, evidence }: Investigation): Scene
         source: `${pair.baseline} / ${pair.repaired} · R1`,
         caption: "First grouping",
         content: (
-          <Comparison
-            headings={["Import", "Counted", "Missing"]}
-            rows={[
-              ["Default", n(group.returned), n(group.missing)],
-              ["Repaired", n(fixed.returned), n(fixed.missing)],
-            ]}
-          />
+          <>
+            <Lineage
+              label="The repaired import keeps the code NA, so the first grouping is complete"
+              load={{ name: "Import B", rule: "empty fields only · NA kept", state: "kept" }}
+              branches={[
+                {
+                  ref: "R1",
+                  tool: fixed.tool,
+                  note: `${n(fixed.returned)} of ${n(fixed.eligible)}`,
+                  state: "kept",
+                },
+              ]}
+            />
+            <Comparison
+              headings={["Import", "Counted", "Missing"]}
+              rows={[
+                ["Default", n(group.returned), n(group.missing)],
+                ["Repaired", n(fixed.returned), n(fixed.missing)],
+              ]}
+            />
+          </>
         ),
         note: "The repaired run still checked the CSV. Its explanation overstated what the scalar total could verify.",
       };
