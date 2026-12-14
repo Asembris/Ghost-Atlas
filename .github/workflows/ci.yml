@@ -35,6 +35,12 @@ jobs:
           package-manager-cache: false
       - name: Install locked frontend dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check Vercel target fingerprints without credentials
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: node scripts/target.mjs
       - name: Type check
         run: npm run typecheck
       - name: Check lint and formatting
@@ -165,6 +171,8 @@ jobs:
         if: steps.current.outputs.release == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
         run: node frontend/scripts/deploy.mjs
       - name: Smoke test the public production alias
         if: steps.current.outputs.release == 'true'
