@@ -264,12 +264,19 @@ async function cinematic() {
     const intro = page.locator(".opening");
     await intro.waitFor();
     assert.equal(await page.locator(".shell").getAttribute("inert"), "");
-    await page.locator(".skip:focus").waitFor();
+    await page.locator(".opening:focus").waitFor();
+    assert.equal(await intro.getByRole("button").count(), 0);
     await intro.locator("canvas").waitFor();
     await page.locator(".opening[data-beat='0']").waitFor();
-    await page.keyboard.press("Escape");
-    await intro.waitFor({ state: "detached" });
-    await page.locator("h1:focus").waitFor();
+    if (width === 390) {
+      // A tap anywhere leaves at once. Focus starts where a fresh load would.
+      await intro.click({ position: { x: 40, y: 400 } });
+      await intro.waitFor({ state: "detached" });
+    } else {
+      await page.keyboard.press("Escape");
+      await intro.waitFor({ state: "detached" });
+      await page.locator("h1:focus").waitFor();
+    }
     assert.equal(await page.locator(".shell").getAttribute("inert"), null);
     assert.equal(chunks.length, 1);
     // Map transitions settle on exactly the reduced-motion frame.
@@ -288,28 +295,23 @@ async function cinematic() {
       }),
       0,
     );
-    // A reload in the same session goes straight to the investigation, with replay offered.
+    // A reload in the same session goes straight to the investigation.
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator(".primary").waitFor();
     assert.equal(await intro.count(), 0);
-    await page.getByRole("button", { name: "Replay opening" }).click();
-    await intro.waitFor();
-    await page.locator(".skip").click();
-    await intro.waitFor({ state: "detached" });
     assert.ok(reads() >= 1);
     await fits(page);
     await context.close();
   }
   const { context, page, chunks } = await open(1280, "no-webgl", "no-preference");
   assert.equal(await page.locator(".opening").count(), 0);
-  assert.equal(await page.getByRole("button", { name: "Replay opening" }).count(), 0);
   await page.locator(".primary").click();
   await page.locator("h1:focus").waitFor();
   assert.deepEqual(chunks, []);
   await context.close();
   console.log(
     webgl
-      ? "Opening skip, focus return, lazy chunk, replay and WebGL fallback passed"
+      ? "Opening key and tap exits, focus return, lazy chunk and WebGL fallback passed"
       : "WebGL fallback passed · opening not exercised",
   );
 }

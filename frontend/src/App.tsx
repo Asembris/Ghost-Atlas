@@ -5,7 +5,7 @@ import { Explorer } from "./explorer/Explorer";
 import { type Selection, start } from "./explorer/state";
 import { type Action, type Investigation, navigate, stages } from "./investigation";
 import { GuideMap } from "./map/GuideMap";
-import { Opening, shouldOpen, supportsOpening } from "./opening/Opening";
+import { Opening, shouldOpen } from "./opening/Opening";
 import { Results, Stories } from "./Results";
 
 export const numerals = ["I", "II", "III", "IV", "V", "VI"] as const;
@@ -147,7 +147,6 @@ function Mark() {
 
 export function App({ investigation }: { investigation: Investigation | null }) {
   const [opening, setOpening] = useState(() => investigation !== null && shouldOpen());
-  const [replayable] = useState(supportsOpening);
   // Keyboard users continue from the headline. Otherwise focus starts where a fresh load would.
   // Focus only after React has committed the page without `inert`.
   const resume = useRef(false);
@@ -181,11 +180,6 @@ export function App({ investigation }: { investigation: Investigation | null }) 
           </strong>
           <div className="masthead-meta">
             <span className="status">Recorded replay</span>
-            {replayable && investigation && (
-              <button type="button" className="replay" onClick={() => setOpening(true)}>
-                Replay opening
-              </button>
-            )}
           </div>
         </header>
         {investigation ? (

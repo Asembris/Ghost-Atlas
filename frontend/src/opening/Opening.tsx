@@ -31,7 +31,7 @@ type Props = { rows: number; total: number; missing: number; done: (keyboard: bo
 
 export function Opening({ rows, total, missing, done }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const skip = useRef<HTMLButtonElement>(null);
+  const region = useRef<HTMLElement>(null);
   const [beat, setBeat] = useState<Beat | null>(null);
   const [leaving, setLeaving] = useState(false);
   const finished = useRef(false);
@@ -43,7 +43,7 @@ export function Opening({ rows, total, missing, done }: Props) {
     } catch {
       // Ignore unavailable storage.
     }
-    skip.current?.focus({ preventScroll: true });
+    region.current?.focus({ preventScroll: true });
     let dispose: (() => void) | undefined;
     let fade = 0;
     let active = true;
@@ -73,8 +73,12 @@ export function Opening({ rows, total, missing, done }: Props) {
       event.preventDefault();
       finish.current(true);
     };
+    // Scrolling toward the investigation is a request to see it.
+    const wheel = () => finish.current();
     window.addEventListener("keydown", key);
+    window.addEventListener("wheel", wheel, { passive: true });
     return () => {
+      window.removeEventListener("wheel", wheel);
       active = false;
       window.clearTimeout(patience);
       window.clearTimeout(fade);
@@ -105,20 +109,19 @@ export function Opening({ rows, total, missing, done }: Props) {
       data-leaving={leaving}
       data-beat={beat ?? "loading"}
       aria-label="Opening sequence"
-      onPointerDown={(event) => {
-        if (event.target === event.currentTarget || event.target === canvas.current)
-          finish.current();
-      }}
+      ref={region}
+      tabIndex={-1}
+      onPointerDown={() => finish.current()}
     >
       <canvas
         ref={canvas}
         role="img"
         aria-label={`Illustrative globe of the ${n(total)} airports in scope, drawn from CSV coordinates`}
       />
-      <div className="opening-frame" aria-hidden="true">
-        <span>Ghost Atlas</span>
-        <span>Recorded replay · T1-A1 · No live inference</span>
-      </div>
+      <p className="opening-mark" aria-hidden="true">
+        Ghost <i>Atlas</i>
+      </p>
+      <p className="sr">Press any key or select anywhere to continue to the investigation.</p>
       <div className="opening-caption" aria-live="polite">
         {line && (
           <p key={beat}>
@@ -128,9 +131,6 @@ export function Opening({ rows, total, missing, done }: Props) {
         )}
       </div>
       {beat === null && <span className="opening-loading" aria-hidden="true" />}
-      <button ref={skip} type="button" className="skip" onClick={() => finish.current()}>
-        Skip intro <kbd>Esc</kbd>
-      </button>
     </section>
   );
 }

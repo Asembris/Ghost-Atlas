@@ -127,15 +127,6 @@ header {
   border: 1.5px solid var(--sodium);
   box-shadow: 0 0 0.6rem rgb(255 181 71 / 0.5);
 }
-.replay {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.85rem;
-  font: 500 0.7rem / 1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border-color: var(--rule-strong);
-  color: var(--paper);
-}
 
 /* Chapter rail */
 nav ol {
