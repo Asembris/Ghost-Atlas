@@ -8,9 +8,6 @@ const origin = "http://127.0.0.1:4319";
 const browser = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : "chrome",
   headless: true,
-  // CI runners have no GPU. Software WebGL 2 lets the optional opening run there too.
-  args:
-    process.platform === "win32" ? [] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const errors = [];
 const external = [];
@@ -256,10 +253,12 @@ async function cinematic() {
   // Probe on a blank page so the check never depends on the app to learn the capability.
   const probe = await browser.newContext();
   const webgl = await (await probe.newPage()).evaluate(() =>
-    Boolean(document.createElement("canvas").getContext("webgl2")),
+    Boolean(
+      document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
+    ),
   );
   await probe.close();
-  if (!webgl) console.log("WebGL 2 unavailable here · verifying the fallback path only");
+  if (!webgl) console.log("No hardware WebGL 2 here · verifying the fallback path only");
   for (const width of webgl ? [390, 1440] : []) {
     const { context, page, chunks, reads } = await open(width, "normal", "no-preference");
     const intro = page.locator(".opening");

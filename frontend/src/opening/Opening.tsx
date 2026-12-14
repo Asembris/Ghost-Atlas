@@ -5,12 +5,15 @@ import type { Beat } from "./scene";
 
 const SEEN = "ghost-atlas:opening";
 
-/** The opening is optional. Reduced motion, missing WebGL 2 or a repeat visit skip it. */
+/** The opening is optional. Reduced motion, no hardware WebGL 2 or a repeat visit skip it. */
 export function supportsOpening() {
   if (typeof window === "undefined" || !window.matchMedia) return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
+    // Software rasterizers cannot draw the globe smoothly. Skip rather than stutter.
+    return Boolean(
+      document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }),
+    );
   } catch {
     return false;
   }
