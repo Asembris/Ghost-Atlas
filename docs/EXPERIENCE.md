@@ -37,7 +37,7 @@ npm run build
 npm run dev
 ```
 
-For a future static Vercel build, keep the repository root available to the build. Use `npm --prefix frontend ci --ignore-scripts`, `npm --prefix frontend run build` and output directory `frontend/dist`. Serve only that output at the site root. No functions, environment variables, account, inference, Sentry SDK, external tiles or client-side router are needed. No deployment is configured here.
+The [production workflow](DEPLOYMENT.md) packages the tested `frontend/dist` files on GitHub Actions. Only the static site is served at the root. The browser needs no account, runtime secrets, inference, Sentry SDK or external tiles.
 
 - [Vite configuration](../frontend/vite.config.ts) reads exactly one parent file, the [public exhibit](../exports/ghost-atlas.v1.json). Its reviewed SHA-256 digest is pinned before bundling. Vite environment file loading and static public directory copying are disabled. A deliberate data revision requires the independent Python replay, privacy review, a new pin and contract tests. Never bypass the pin to preview alternate telemetry.
 - [Evidence validation](../frontend/src/evidence.ts) checks the [v1 contract](CONTRACT.md), including tool-specific arguments, coverage arithmetic, pair identities, token counts, batch membership and recovery references. CI also verifies canonical bytes against the Python replay. The browser cannot independently authenticate the private traces.
