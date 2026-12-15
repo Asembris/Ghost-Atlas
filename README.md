@@ -4,6 +4,7 @@
 
 <br/>
 
+[![Watch the demo](https://img.shields.io/badge/YouTube-watch_demo-ffb547?style=for-the-badge&labelColor=06080c)](https://youtu.be/WnCmiDxN6js)
 [![Open the live replay](https://img.shields.io/badge/live_replay-open_the_atlas-ffb547?style=for-the-badge&labelColor=06080c)](https://ghost-atlas-liart.vercel.app)
 [![Judge walkthrough](https://img.shields.io/badge/judge_walkthrough-six_plates-ffb547?style=for-the-badge&labelColor=06080c)](#judge-walkthrough)
 [![Sentry investigation](https://img.shields.io/badge/Sentry-agent_tracing-8fe3f2?style=for-the-badge&logo=sentry&logoColor=8fe3f2&labelColor=06080c)](#sentry-investigation)
@@ -28,6 +29,12 @@ Sentry's agent spans showed the gap. The model later requested an independent CS
 | Final answer | Two grouping tools | Independent CSV read |
 |---|---|---|
 | North America first<br/>20,038 of 48,060 ✓ | 28,022 of 48,060<br/>no North America | North America 20,038<br/>total 48,060 |
+
+<div align="center">
+<a href="https://youtu.be/WnCmiDxN6js"><img src="docs/readme/ghost-atlas-thumb-A-Vanished.jpg" width="640" alt="Watch the Ghost Atlas demo on YouTube. 20,038 airports vanished."></a>
+<br/>
+<a href="https://youtu.be/WnCmiDxN6js"><b>▶ Watch the Sentry investigation on YouTube</b></a>
+</div>
 
 <img src="docs/readme/divider.svg" width="100%" alt="">
 
@@ -84,7 +91,7 @@ The `atlas.*` diagnostics stay in the span data. The model saw the tool results,
 - **Were two agreeing results independent?** R1 and R3 carry the same load ID as one `atlas.load` span. They are one failure counted twice.
 - **What evidence reached the final answer?** The turn-3 `raw_counts` result, which included North America, is in the input of the final chat span.
 
-Two more recorded pairs test the explanation. In **T3** both arms made identical calls, but A's first grouping covered only 46,585 of 86,529 records and B was the slower run. In **T4** the Namibia code filter returned zero while a country-name join returned the right 303, only because pandas matched null keys on both sides. The [story brief](docs/STORY.md) walks through all three, and the [capture inventory](docs/CAPTURES.md) indexes 32 redacted Sentry frames held for the submission post.
+Two more recorded pairs illustrate the failure. In **T3-A2 and T3-B2** both arms made identical calls, but A's first grouping covered only 46,585 of 86,529 records and B was the slower run. In **T4-A1** the Namibia code filter returned zero while a country-name join returned the right 303, only because pandas matched null keys on both sides. The [story brief](docs/STORY.md) walks through all three, and the [capture inventory](docs/CAPTURES.md) indexes 32 redacted Sentry frames held for the submission post.
 
 <img src="docs/readme/divider.svg" width="100%" alt="">
 
@@ -133,15 +140,16 @@ uv sync --locked --no-build
 uv run --offline --frozen python -m pytest -q
 uv run --offline --frozen python -m ghost_atlas.probe    # compare the three CSV imports
 uv run --offline --frozen python -m ghost_atlas.replay   # re-run all 68 tool calculations
-uv run --offline --frozen python -m ghost_atlas.export   # rebuild the public exhibit byte for byte
+uv run --offline --frozen python -m ghost_atlas.export   # verify the canonical public exhibit
+uv run --offline --frozen python -m ghost_atlas.geography # verify the map against all 86,529 rows
 ```
 
-The [reproduction guide](REPRODUCE.md) pins exact versions and explains what each check does and does not prove. To run the site locally, use Node 24 in `frontend`: `npm ci --ignore-scripts`, `npm test`, `npm run build`, `npm run dev`. The README artwork is generated from the same pinned files by [`docs/readme/make_art.py`](docs/readme/make_art.py).
+The [reproduction guide](REPRODUCE.md) pins exact versions and explains what each check does and does not prove. To run the site locally, use Node 24 in `frontend`: `npm ci --ignore-scripts`, `npm test`, `npm run build`, `npm run dev`. The README diagrams are generated from the pinned files by [`docs/readme/make_art.py`](docs/readme/make_art.py).
 
 ## Limitations
 
 - **Small and single.** Six questions, two repeats per arm, one model, one provider and one frozen OurAirports snapshot. No claim generalizes beyond it.
-- **Post hoc story.** The registered verdict is NO-GO. The recovery narrative was observed afterwards and was not tested.
+- **Post hoc story.** The registered verdict is NO-GO. We observed the recovery pattern afterwards. It has no independent validation.
 - **Reports were imperfect in both arms.** All 24 claimed verification, but only 18 met the structured rules. T4-A2 labeled Namibia `AF`, T6-A1 used `NA` for Canada, and four reports omitted rankings. A separate, single, unblinded review also disqualified two B explanations that credited a scalar with verifying categories, leaving 9/12 A and 7/12 B.
 - **Replay, not a live agent.** The site and CI replay recorded executions. They cannot measure a fresh model's behavior or network performance.
 - **One kind of truth.** Every check reads the same CSV. Nothing here establishes real-world airport completeness.
@@ -150,8 +158,10 @@ The [reproduction guide](REPRODUCE.md) pins exact versions and explains what eac
 ## Data and attribution
 
 - Airport and country records: the public domain [OurAirports dataset](https://ourairports.com/data/), pinned to [this snapshot](https://github.com/davidmegginson/ourairports-data/tree/085194b3e688c3456ef8d2322f89f0d9b99fafbf) of 86,529 airports, projected to eight fields. Field meanings follow the [data dictionary](https://ourairports.com/help/data-dictionary.html).
-- Tracing by [Sentry](https://sentry.io). Model served through [NVIDIA](https://build.nvidia.com). Fonts are Instrument Serif, Inter Tight and JetBrains Mono under the SIL Open Font License, subset into the README art.
-- Built for the [DEV Sentry challenge](https://dev.to/challenges/sentry-2026-12-02). Original conversations, raw traces, ledgers, trace links and credentials are kept out of version control. Every image here is generated from public files or captured from the public site.
+- Tracing by [Sentry](https://sentry.io). Model served through [NVIDIA](https://build.nvidia.com). The site and README use Instrument Serif, Inter Tight and JetBrains Mono under the SIL Open Font License. The [third-party notices](THIRD_PARTY_NOTICES.txt) include the font and bundled software licenses.
+- Built for the [DEV Sentry challenge](https://dev.to/challenges/sentry-2026-12-02). Original conversations, raw traces, ledgers, trace links and credentials are kept out of version control. The site screenshots and demo thumbnail show the public exhibit. The badges use [Shields.io](https://shields.io/).
+
+The third-party notices apply to their respective components. This repository specifies no open-source license for the original Ghost Atlas code or artwork.
 
 <details>
 <summary><b>Repository map and further reading</b></summary>
@@ -168,4 +178,4 @@ The [reproduction guide](REPRODUCE.md) pins exact versions and explains what eac
 
 </details>
 
-<div align="center"><sub>Ghost Atlas · the answer was right · the evidence was not · every number above is checked against the pinned CSV</sub></div>
+<div align="center"><sub>Ghost Atlas · the answer was right · the evidence was not · counts checked against the pinned CSV · usage and timing from recorded traces</sub></div>

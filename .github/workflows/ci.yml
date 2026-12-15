@@ -36,10 +36,12 @@ jobs:
       - name: Install locked frontend dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check Vercel target fingerprints without credentials
-        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        if: github.repository == 'Asembris/Ghost-Atlas' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
         env:
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          # Keep the current private setup working during migration. Public runs
+          # must use masked IDs and fail closed if the secrets are absent.
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || (github.event.repository.private && vars.VERCEL_ORG_ID) }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || (github.event.repository.private && vars.VERCEL_PROJECT_ID) }}
         run: node scripts/target.mjs
       - name: Type check
         run: npm run typecheck
@@ -90,7 +92,11 @@ jobs:
         shell: bash
         run: |
           test -z "$(git ls-files --cached --ignored --exclude-standard)"
-          for path in .env .private/sentry.env .private/SENTRY_CAPTURE.md exports/private.json .sentryclirc evidence/runs/example.json evidence/traces/example.json evidence/ledger.csv frontend/.env.local frontend/.vercel/project.json frontend/dist/index.html frontend/node_modules/example; do
+          for path in .env .envrc .git-credentials .ssh/id_ed25519 .codex/config.toml .claude/settings.local.json \
+            .private/sentry.env .private/SENTRY_CAPTURE.md .private/m6/originals/frame.jpg .private/m7/raw/take.mp4 \
+            captures/frame.png take.webm auth.json exports/private.json .sentryclirc evidence/runs/example.json \
+            evidence/traces/example.json evidence/ledger.csv evidence/registered/run.py frontend/.env.local \
+            frontend/.vercel/project.json frontend/dist/index.html frontend/node_modules/example; do
             git check-ignore --quiet --no-index "$path"
           done
 
@@ -171,8 +177,8 @@ jobs:
         if: steps.current.outputs.release == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || (github.event.repository.private && vars.VERCEL_ORG_ID) }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || (github.event.repository.private && vars.VERCEL_PROJECT_ID) }}
         run: node frontend/scripts/deploy.mjs
       - name: Smoke test the public production alias
         if: steps.current.outputs.release == 'true'

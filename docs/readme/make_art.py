@@ -4,7 +4,7 @@ Every plotted dot is a cell of real airports from data/airports.csv, and every
 figure is read from exports/ghost-atlas.v1.json at build time. Run from the
 repository root with the frontend dependencies installed (for the OFL fonts):
 
-    uv run --with "fonttools[woff]" python docs/readme/make_art.py
+    uv run --frozen --with "fonttools[woff]==4.69.1" python docs/readme/make_art.py
 
 The output SVGs are self-contained: subset fonts are embedded, no network.
 """
@@ -117,19 +117,23 @@ FONT_FILES = {
 def font_face(kind: str, text: str) -> str:
     family, style, rel = FONT_FILES[kind]
     path = FONTS / rel
-    if not path.exists():
-        return ""
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing {rel}. Run npm ci in frontend first.")
     font = TTFont(path, recalcTimestamp=False)
     opts = subset.Options()
     opts.flavor = "woff2"
     opts.layout_features = ["kern", "liga", "tnum", "case"]
-    opts.name_IDs = [0, 1, 2, 3, 4, 5, 6]  # keep copyright and license notice
+    # Preserve copyright and names. The full OFL accompanies the artwork.
+    opts.name_IDs = [0, 1, 2, 3, 4, 5, 6]
     opts.notdef_outline = True
     sub = subset.Subsetter(opts)
     sub.populate(text=text + " ")
     sub.subset(font)
     buf = io.BytesIO()
     font.flavor = "woff2"
+    # Derive the subset's WOFF2 version from the font revision. Inheriting the
+    # source wrapper's generic 1.0 changes bytes in the two variable fonts.
+    font.flavorData = None
     font.save(buf)
     data = base64.b64encode(buf.getvalue()).decode()
     weight = "100 900" if kind in ("mono", "sans") else "400"

@@ -4,6 +4,8 @@ December 14, 2026 · [Ghost Atlas](https://ghost-atlas-liart.vercel.app/) · mai
 
 **Production passed the tested paths.** No user-facing defect required a runtime change. The working site is a replay of archived agent executions. The challenge entry still needs a submission post and a demo that clearly demonstrates an actual execution.
 
+**December 15 update.** The [YouTube demo](https://youtu.be/WnCmiDxN6js) is now linked from the README. The recorded replay and Sentry captures remain archival material. The results and readiness notes below describe the December 14 audit.
+
 ## Production verification
 
 From `frontend` with the locked dependencies and supported browser installed, run `npm run build` and `npm run browser` for the local build. Run `npm run browser -- --production` for a separate read-only audit of the fixed public origin. Use the matching release checkout because browser assertions compare the site to the local evidence export. CI keeps using the local build. See [deployment checks](DEPLOYMENT.md) for the package and smoke tests.

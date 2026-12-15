@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { verifyNotices } from "./notices.mjs";
 
 // Only the entry HTML, hashed application bundles, the reviewed map layer, the lazily
-// loaded cinematic opening and four self-hosted Latin font files belong in this site.
+// loaded opening, four self-hosted fonts and verified notices belong in this site.
 const KiB = 1024;
 const budgets = { core: 150 * KiB, opening: 160 * KiB, fonts: 140 * KiB };
 const fonts = [
@@ -14,8 +15,7 @@ const fonts = [
   "jetbrains-mono-latin-wght-normal",
 ];
 const files = readdirSync("dist", { recursive: true, withFileTypes: true });
-// HTML, two scripts, one stylesheet, map and four fonts.
-if (files.filter((file) => file.isFile()).length !== 9) throw new Error("Unexpected file count");
+if (files.filter((file) => file.isFile()).length !== 10) throw new Error("Unexpected file count");
 const html = readFileSync("dist/index.html", "utf8");
 let core = 0;
 let opening = 0;
@@ -26,6 +26,10 @@ const seenFonts = new Set();
 for (const file of files) {
   const path = join(file.parentPath, file.name).replaceAll("\\", "/");
   if (path === "dist/assets" && file.isDirectory()) continue;
+  if (path === "dist/THIRD_PARTY_NOTICES.txt" && file.isFile()) {
+    verifyNotices();
+    continue;
+  }
   if (file.isFile() && /^dist\/assets\/airports-[\w-]{8}\.bin$/.test(path)) {
     const points = readFileSync(path);
     if (

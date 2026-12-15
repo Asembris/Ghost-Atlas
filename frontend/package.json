@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "test": "vitest run",
-    "build": "vite build && node scripts/check-dist.mjs",
+    "build": "vite build && node scripts/notices.mjs && node scripts/check-dist.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

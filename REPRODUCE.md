@@ -12,6 +12,7 @@ uv run --offline --frozen python -m pytest -q
 uv run --offline --frozen python -m ghost_atlas.probe
 uv run --offline --frozen python -m ghost_atlas.replay
 uv run --offline --frozen python -m ghost_atlas.export
+uv run --offline --frozen python -m ghost_atlas.geography
 ```
 
 ## What the checks establish
@@ -22,6 +23,28 @@ uv run --offline --frozen python -m ghost_atlas.export
 * Replay runs all 68 calculations on the original inputs, checks each output digest, compares the results with direct CSV counts and reconciles numerical scores with [the aggregates](evidence/metrics.json). The nine default-import differences and zero repaired-import differences are expected. Replaying the calculations cannot measure a fresh model's behavior or reproduce network performance.
 
 The export check reads the pinned per-run observations in the [public exhibit](exports/ghost-atlas.v1.json), rebuilds the other fields from the replay and CSV files, verifies aggregate agreement and compares canonical bytes. The [contract](docs/CONTRACT.md) defines what can be reproduced without the original traces.
+
+## Site, notices and README artwork
+
+The geography check verifies all 86,529 positions against the frozen inputs and the exhibit. For the [frontend](frontend/), use Node 24 and run these commands from `frontend` with Chrome installed on Linux or Edge on Windows.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run browser
+```
+
+The default browser suite serves the build locally. The release checks require the [notices](THIRD_PARTY_NOTICES.txt) to match the installed software and font licenses. After a dependency change, review the upstream licenses and covered packages, run `node scripts/notices.mjs --write` from `frontend` if needed, then review the diff and repeat the build.
+
+The six README SVGs have a separate [generator](docs/readme/make_art.py). It reads the installed fonts and the public snapshot. Run it only in a disposable checkout if checking the artwork, as it writes the SVGs in place. The site captures and YouTube thumbnail are separate assets. With the locked frontend dependencies installed, run the following from the repository root. A matching checkout produces no SVG diff.
+
+```sh
+uv run --frozen --with "fonttools[woff]==4.69.1" python docs/readme/make_art.py
+git diff --exit-code -- "docs/readme/*.svg"
+```
 
 ## Additional checks with the local archive
 
