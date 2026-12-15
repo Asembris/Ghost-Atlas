@@ -143,7 +143,7 @@ uv run --offline --frozen python -m ghost_atlas.replay   # re-run all 68 tool ca
 uv run --offline --frozen python -m ghost_atlas.export   # rebuild the public exhibit byte for byte
 ```
 
-The [reproduction guide](REPRODUCE.md) pins exact versions and explains what each check does and does not prove. To run the site locally, use Node 24 in `frontend`: `npm ci --ignore-scripts`, `npm test`, `npm run build`, `npm run dev`. The README artwork is generated from the same pinned files by [`docs/readme/make_art.py`](docs/readme/make_art.py).
+The [reproduction guide](REPRODUCE.md) pins exact versions and explains what each check does and does not prove. To run the site locally, use Node 24 in `frontend`: `npm ci --ignore-scripts`, `npm test`, `npm run build`, `npm run dev`. The README diagrams are generated from the pinned files by [`docs/readme/make_art.py`](docs/readme/make_art.py).
 
 ## Limitations
 
@@ -157,8 +157,10 @@ The [reproduction guide](REPRODUCE.md) pins exact versions and explains what eac
 ## Data and attribution
 
 - Airport and country records: the public domain [OurAirports dataset](https://ourairports.com/data/), pinned to [this snapshot](https://github.com/davidmegginson/ourairports-data/tree/085194b3e688c3456ef8d2322f89f0d9b99fafbf) of 86,529 airports, projected to eight fields. Field meanings follow the [data dictionary](https://ourairports.com/help/data-dictionary.html).
-- Tracing by [Sentry](https://sentry.io). Model served through [NVIDIA](https://build.nvidia.com). Fonts are Instrument Serif, Inter Tight and JetBrains Mono under the SIL Open Font License, subset into the README art.
-- Built for the [DEV Sentry challenge](https://dev.to/challenges/sentry-2026-12-02). Original conversations, raw traces, ledgers, trace links and credentials are kept out of version control. Every image here is generated from public files or captured from the public site.
+- Tracing by [Sentry](https://sentry.io). Model served through [NVIDIA](https://build.nvidia.com). The site and README use Instrument Serif, Inter Tight and JetBrains Mono under the SIL Open Font License. The [third-party notices](THIRD_PARTY_NOTICES.txt) include the font and bundled software licenses.
+- Built for the [DEV Sentry challenge](https://dev.to/challenges/sentry-2026-12-02). Original conversations, raw traces, ledgers, trace links and credentials are kept out of version control. The site screenshots and demo thumbnail show the public exhibit. The badges use [Shields.io](https://shields.io/).
+
+The third-party notices apply to their respective components. This repository specifies no open-source license for the original Ghost Atlas code or artwork.
 
 <details>
 <summary><b>Repository map and further reading</b></summary>

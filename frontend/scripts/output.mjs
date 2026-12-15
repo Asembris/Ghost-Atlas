@@ -34,7 +34,7 @@ export const config = {
   routes: [
     { src: "/(.*)", headers: security, continue: true },
     {
-      src: "/(index\\.html)?",
+      src: "/(index\\.html|THIRD_PARTY_NOTICES\\.txt)?",
       headers: { "Cache-Control": "public, max-age=0, must-revalidate" },
       continue: true,
     },

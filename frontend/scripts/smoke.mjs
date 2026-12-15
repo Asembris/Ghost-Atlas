@@ -7,6 +7,7 @@ import { files, headersFor } from "./output.mjs";
 export const production = "https://ghost-atlas-liart.vercel.app";
 export const mime = {
   ".html": "text/html",
+  ".txt": "text/plain",
   ".js": "text/javascript",
   ".css": "text/css",
   ".woff2": "font/woff2",
