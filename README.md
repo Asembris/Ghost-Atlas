@@ -4,6 +4,7 @@
 
 <br/>
 
+[![Watch the demo](https://img.shields.io/badge/YouTube-watch_demo-ffb547?style=for-the-badge&labelColor=06080c)](https://youtu.be/WnCmiDxN6js)
 [![Open the live replay](https://img.shields.io/badge/live_replay-open_the_atlas-ffb547?style=for-the-badge&labelColor=06080c)](https://ghost-atlas-liart.vercel.app)
 [![Judge walkthrough](https://img.shields.io/badge/judge_walkthrough-six_plates-ffb547?style=for-the-badge&labelColor=06080c)](#judge-walkthrough)
 [![Sentry investigation](https://img.shields.io/badge/Sentry-agent_tracing-8fe3f2?style=for-the-badge&logo=sentry&logoColor=8fe3f2&labelColor=06080c)](#sentry-investigation)
@@ -28,6 +29,12 @@ Sentry's agent spans showed the gap. The model later requested an independent CS
 | Final answer | Two grouping tools | Independent CSV read |
 |---|---|---|
 | North America first<br/>20,038 of 48,060 ✓ | 28,022 of 48,060<br/>no North America | North America 20,038<br/>total 48,060 |
+
+<div align="center">
+<a href="https://youtu.be/WnCmiDxN6js"><img src="docs/readme/ghost-atlas-thumb-A-Vanished.jpg" width="640" alt="Watch the Ghost Atlas demo on YouTube. 20,038 airports vanished."></a>
+<br/>
+<a href="https://youtu.be/WnCmiDxN6js"><b>▶ Watch the Sentry investigation on YouTube</b></a>
+</div>
 
 <img src="docs/readme/divider.svg" width="100%" alt="">
 
