@@ -9,6 +9,14 @@ SENTRY_CAPTURE.md
 .config/
 .ssh/
 .aws/
+.git-credentials
+.envrc
+.dev.vars*
+id_ed25519
+id_rsa
+auth.json
+.codex/
+.claude/
 .npmrc
 .pypirc
 .uv-token
@@ -24,6 +32,7 @@ _netrc
 *.cer
 *.keylog
 *.har
+*.har.zip
 *.p8
 *.jks
 *.token
@@ -71,6 +80,13 @@ runs/
 *.tar*
 *.gz
 *.7z
+
+# Unreviewed captures and editor media belong in the private workspace.
+captures/
+*.mp4
+*.webm
+*.mov
+*.mkv
 
 # Python environments and tooling
 .venv*/
